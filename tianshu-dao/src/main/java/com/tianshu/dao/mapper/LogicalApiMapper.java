@@ -24,6 +24,12 @@ public interface LogicalApiMapper extends BaseMapper {
                                                   @Param("logicalCode") String logicalCode);
 
     /**
+     * 查询所有逻辑接口（不过滤已删除）
+     * @return 所有逻辑接口列表
+     */
+    List<LogicalApi> selectAll();
+
+    /**
      * 分页查询逻辑接口
      */
     List<LogicalApi> selectByPage(@Param("projectCode") String projectCode,

@@ -57,6 +57,15 @@
         AND is_deleted = 0
     </select>
 
+    <!-- 查询所有逻辑接口（不过滤已删除） -->
+    <select id="selectAll" resultMap="LogicalApiResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM t_tianshu_logical_api
+        WHERE is_deleted = 0
+        ORDER BY update_time DESC
+    </select>
+
     <!-- 分页查询 -->
     <select id="selectByPage" resultMap="LogicalApiResultMap">
         SELECT

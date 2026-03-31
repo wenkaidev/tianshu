@@ -9,10 +9,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * @author tianshu
  */
 @EnableScheduling
-@SpringBootApplication(exclude = {
-    org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration.class,
-    org.mybatis.spring.boot.autoconfigure.MybatisAutoConfiguration.class
-})
+@SpringBootApplication  // 不再排除 DataSource 和 MyBatis 配置，支持直接查库
 public class TianshuRouterApplication {
 
     public static void main(String[] args) {

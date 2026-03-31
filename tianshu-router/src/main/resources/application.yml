@@ -4,6 +4,19 @@ server:
 spring:
   application:
     name: tianshu-router
+  
+  # 数据源配置
+  datasource:
+    url: jdbc:mysql://36.151.148.182:3306/tianshu?useSSL=false&serverTimezone=UTC&characterEncoding=utf8&allowPublicKeyRetrieval=true
+    username: root
+    password: zwk0408.
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
 
 # Router 专有配置
 tianshu:
