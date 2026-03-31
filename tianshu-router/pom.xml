@@ -41,7 +41,7 @@
         <dependency>
             <groupId>org.redisson</groupId>
             <artifactId>redisson-spring-boot-starter</artifactId>
-            <version>3.27.0</version>
+            <version>3.32.0</version>
         </dependency>
         
         <!-- tianshu-common 依赖 -->

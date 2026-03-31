@@ -1,5 +1,6 @@
 package com.tianshu.router;
 
+import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -10,6 +11,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  */
 @EnableScheduling
 @SpringBootApplication  // 不再排除 DataSource 和 MyBatis 配置，支持直接查库
+@MapperScan(basePackages = "com.tianshu.dao.mapper")
 public class TianshuRouterApplication {
 
     public static void main(String[] args) {
