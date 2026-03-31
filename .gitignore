@@ -1,0 +1,47 @@
+# ========== IDEA 相关 ==========
+.idea/
+*.iml
+*.iws
+*.ipr
+*.sublime-project
+*.sublime-workspace
+
+# ========== Maven 编译产物（核心！必须加） ==========
+target/
+build/
+*.jar
+*.war
+*.ear
+*.class
+*.log
+*.tmp
+
+# ========== Vue 前端项目（tianshu-ui 目录） ==========
+tianshu-ui/node_modules/
+tianshu-ui/dist/
+tianshu-ui/.env
+tianshu-ui/.env.local
+tianshu-ui/npm-debug.log*
+tianshu-ui/yarn-error.log*
+tianshu-ui/.DS_Store
+
+# ========== 日志 & 临时文件 ==========
+logs/
+*.log
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+
+# ========== 敏感配置文件 ==========
+*password*
+*secret*
+*key*
+*.pem
+*.jks
+
+# ========== 系统 & 其他临时文件 ==========
+*.swp
+*.swo
+*~
+*.bak
