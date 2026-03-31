@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tianshu.dao.mapper.BaseMapper">
+
+    <!-- 通用结果映射 -->
+    <resultMap id="BaseResultMap" type="com.tianshu.dao.entity.BaseEntity">
+        <id column="id" property="id"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <!-- 通用查询列 -->
+    <sql id="Base_Column_List">
+        id, create_time, update_time, deleted
+    </sql>
+
+    <!-- 根据 ID 查询 -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM base_entity
+        WHERE id = #{id}
+        AND deleted = 0
+    </select>
+
+    <!-- 查询所有记录 -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM base_entity
+        WHERE deleted = 0
+    </select>
+
+    <!-- 插入记录 -->
+    <insert id="insert" parameterType="com.tianshu.dao.entity.BaseEntity">
+        INSERT INTO base_entity (
+        <if test="id != null">
+            id,
+        </if>
+        create_time,
+        update_time,
+        deleted
+        ) VALUES (
+        <if test="id != null">
+            #{id},
+        </if>
+        NOW(),
+        NOW(),
+        0
+        )
+    </insert>
+
+    <!-- 更新记录 -->
+    <update id="update" parameterType="com.tianshu.dao.entity.BaseEntity">
+        UPDATE base_entity
+        <set>
+            <if test="createTime != null">
+                create_time = #{createTime},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+            <if test="deleted != null">
+                deleted = #{deleted},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除记录 -->
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM base_entity
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

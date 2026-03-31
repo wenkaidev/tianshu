@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tianshu.dao.mapper.PhysicalApiMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="PhysicalApiResultMap" type="com.tianshu.dao.entity.PhysicalApi">
+        <id column="id" property="id"/>
+        <result column="project_code" property="projectCode"/>
+        <result column="physical_code" property="physicalCode"/>
+        <result column="api_name" property="apiName"/>
+        <result column="protocol_type" property="protocolType"/>
+        
+        <!-- HTTP 专有配置 -->
+        <result column="request_url" property="requestUrl"/>
+        <result column="http_content_type" property="httpContentType"/>
+        <result column="connect_timeout_ms" property="connectTimeoutMs"/>
+        <result column="read_timeout_ms" property="readTimeoutMs"/>
+        
+        <!-- TCP 专有配置 -->
+        <result column="target_ip" property="targetIp"/>
+        <result column="target_port" property="targetPort"/>
+        <result column="tcp_charset" property="tcpCharset"/>
+        <result column="tcp_length_field_length" property="tcpLengthFieldLength"/>
+        <result column="tcp_length_calc_type" property="tcpLengthCalcType"/>
+        
+        <!-- 自定义与其他配置 -->
+        <result column="custom_class_name" property="customClassName"/>
+        <result column="request_template" property="requestTemplate"/>
+        
+        <!-- Mock 配置 -->
+        <result column="is_mock" property="isMock"/>
+        <result column="mock_response" property="mockResponse"/>
+        
+        <!-- 审计字段 -->
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 查询列 -->
+    <sql id="Base_Column_List">
+        id, project_code, physical_code, api_name, protocol_type,
+        request_url, http_content_type, connect_timeout_ms, read_timeout_ms,
+        target_ip, target_port, tcp_charset, tcp_length_field_length, tcp_length_calc_type,
+        custom_class_name, request_template, is_mock, mock_response,
+        is_deleted, create_time, update_time
+    </sql>
+
+    <!-- 动态 WHERE 条件 -->
+    <sql id="Where_Clause">
+        WHERE project_code = #{projectCode}
+        AND is_deleted = 0
+        <if test="physicalCode != null and physicalCode != ''">
+            AND physical_code LIKE CONCAT('%', #{physicalCode}, '%')
+        </if>
+        <if test="apiName != null and apiName != ''">
+            AND api_name LIKE CONCAT('%', #{apiName}, '%')
+        </if>
+        <if test="protocolType != null and protocolType != ''">
+            AND protocol_type = #{protocolType}
+        </if>
+    </sql>
+
+    <!-- 根据 ID 查询 -->
+    <select id="selectById" resultMap="PhysicalApiResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM t_tianshu_physical_api
+        WHERE id = #{id}
+        AND is_deleted = 0
+    </select>
+
+    <!-- 根据项目编码和物理 CODE 查询 -->
+    <select id="selectByProjectCodeAndPhysicalCode" resultMap="PhysicalApiResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM t_tianshu_physical_api
+        WHERE project_code = #{projectCode}
+        AND physical_code = #{physicalCode}
+        AND is_deleted = 0
+    </select>
+
+    <!-- 分页查询 -->
+    <select id="selectByPage" resultMap="PhysicalApiResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM t_tianshu_physical_api
+        <include refid="Where_Clause"/>
+        ORDER BY update_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 查询总数 -->
+    <select id="count" resultType="int">
+        SELECT COUNT(*)
+        FROM t_tianshu_physical_api
+        <include refid="Where_Clause"/>
+    </select>
+
+    <!-- 插入物理接口 -->
+    <insert id="insert" parameterType="com.tianshu.dao.entity.PhysicalApi" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_tianshu_physical_api (
+        <if test="projectCode != null">
+            project_code,
+        </if>
+        <if test="physicalCode != null">
+            physical_code,
+        </if>
+        <if test="apiName != null">
+            api_name,
+        </if>
+        <if test="protocolType != null">
+            protocol_type,
+        </if>
+        <if test="requestUrl != null">
+            request_url,
+        </if>
+        <if test="httpContentType != null">
+            http_content_type,
+        </if>
+        <if test="connectTimeoutMs != null">
+            connect_timeout_ms,
+        </if>
+        <if test="readTimeoutMs != null">
+            read_timeout_ms,
+        </if>
+        <if test="targetIp != null">
+            target_ip,
+        </if>
+        <if test="targetPort != null">
+            target_port,
+        </if>
+        <if test="tcpCharset != null">
+            tcp_charset,
+        </if>
+        <if test="tcpLengthFieldLength != null">
+            tcp_length_field_length,
+        </if>
+        <if test="tcpLengthCalcType != null">
+            tcp_length_calc_type,
+        </if>
+        <if test="customClassName != null">
+            custom_class_name,
+        </if>
+        <if test="requestTemplate != null">
+            request_template,
+        </if>
+        <if test="isMock != null">
+            is_mock,
+        </if>
+        <if test="mockResponse != null">
+            mock_response,
+        </if>
+        is_deleted,
+        create_time,
+        update_time
+        ) VALUES (
+        <if test="projectCode != null">
+            #{projectCode},
+        </if>
+        <if test="physicalCode != null">
+            #{physicalCode},
+        </if>
+        <if test="apiName != null">
+            #{apiName},
+        </if>
+        <if test="protocolType != null">
+            #{protocolType},
+        </if>
+        <if test="requestUrl != null">
+            #{requestUrl},
+        </if>
+        <if test="httpContentType != null">
+            #{httpContentType},
+        </if>
+        <if test="connectTimeoutMs != null">
+            #{connectTimeoutMs},
+        </if>
+        <if test="readTimeoutMs != null">
+            #{readTimeoutMs},
+        </if>
+        <if test="targetIp != null">
+            #{targetIp},
+        </if>
+        <if test="targetPort != null">
+            #{targetPort},
+        </if>
+        <if test="tcpCharset != null">
+            #{tcpCharset},
+        </if>
+        <if test="tcpLengthFieldLength != null">
+            #{tcpLengthFieldLength},
+        </if>
+        <if test="tcpLengthCalcType != null">
+            #{tcpLengthCalcType},
+        </if>
+        <if test="customClassName != null">
+            #{customClassName},
+        </if>
+        <if test="requestTemplate != null">
+            #{requestTemplate},
+        </if>
+        <if test="isMock != null">
+            #{isMock},
+        </if>
+        <if test="mockResponse != null">
+            #{mockResponse},
+        </if>
+        0,
+        NOW(),
+        NOW()
+        )
+    </insert>
+
+    <!-- 更新物理接口 -->
+    <update id="update" parameterType="com.tianshu.dao.entity.PhysicalApi">
+        UPDATE t_tianshu_physical_api
+        <set>
+            <if test="physicalCode != null">
+                physical_code = #{physicalCode},
+            </if>
+            <if test="apiName != null">
+                api_name = #{apiName},
+            </if>
+            <if test="protocolType != null">
+                protocol_type = #{protocolType},
+            </if>
+            <if test="requestUrl != null">
+                request_url = #{requestUrl},
+            </if>
+            <if test="httpContentType != null">
+                http_content_type = #{httpContentType},
+            </if>
+            <if test="connectTimeoutMs != null">
+                connect_timeout_ms = #{connectTimeoutMs},
+            </if>
+            <if test="readTimeoutMs != null">
+                read_timeout_ms = #{readTimeoutMs},
+            </if>
+            <if test="targetIp != null">
+                target_ip = #{targetIp},
+            </if>
+            <if test="targetPort != null">
+                target_port = #{targetPort},
+            </if>
+            <if test="tcpCharset != null">
+                tcp_charset = #{tcpCharset},
+            </if>
+            <if test="tcpLengthFieldLength != null">
+                tcp_length_field_length = #{tcpLengthFieldLength},
+            </if>
+            <if test="tcpLengthCalcType != null">
+                tcp_length_calc_type = #{tcpLengthCalcType},
+            </if>
+            <if test="customClassName != null">
+                custom_class_name = #{customClassName},
+            </if>
+            <if test="requestTemplate != null">
+                request_template = #{requestTemplate},
+            </if>
+            <if test="isMock != null">
+                is_mock = #{isMock},
+            </if>
+            <if test="mockResponse != null">
+                mock_response = #{mockResponse},
+            </if>
+            update_time = NOW(),
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 逻辑删除 -->
+    <delete id="deleteById" parameterType="java.lang.Long">
+        UPDATE t_tianshu_physical_api
+        SET is_deleted = 1, update_time = NOW()
+        WHERE id = #{id}
+    </delete>
+
+    <!-- 根据项目编码和物理 CODE 逻辑删除 -->
+    <delete id="deleteByProjectCodeAndPhysicalCode" parameterType="java.lang.String">
+        UPDATE t_tianshu_physical_api
+        SET is_deleted = 1, update_time = NOW()
+        WHERE project_code = #{projectCode}
+        AND physical_code = #{physicalCode}
+    </delete>
+
+</mapper>

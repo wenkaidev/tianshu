@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tianshu.dao.mapper.TransactionLogMapper">
+
+    <resultMap id="BaseResultMap" type="com.tianshu.dao.entity.TransactionLog">
+        <id column="id" property="id"/>
+        <result column="project_code" property="projectCode"/>
+        <result column="request_id" property="requestId"/>
+        <result column="trace_id" property="traceId"/>
+        <result column="biz_no" property="bizNo"/>
+        <result column="logical_code" property="logicalCode"/>
+        <result column="mapping_code" property="mappingCode"/>
+        <result column="physical_code" property="physicalCode"/>
+        <result column="client_ip" property="clientIp"/>
+        <result column="gateway_ip" property="gatewayIp"/>
+        <result column="platform_req" property="platformReq"/>
+        <result column="platform_resp" property="platformResp"/>
+        <result column="physical_req" property="physicalReq"/>
+        <result column="physical_resp" property="physicalResp"/>
+        <result column="retry_count" property="retryCount"/>
+        <result column="cost_time" property="costTime"/>
+        <result column="physical_cost_time" property="physicalCostTime"/>
+        <result column="status_code" property="statusCode"/>
+        <result column="error_msg" property="errorMsg"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 基础列（不包含大字段，用于列表查询） -->
+    <sql id="Base_Column_List">
+        id, project_code, request_id, trace_id, biz_no, logical_code, mapping_code, 
+        physical_code, client_ip, gateway_ip, retry_count, cost_time, physical_cost_time, 
+        status_code, error_msg, create_time, update_time
+    </sql>
+
+    <!-- 完整列（包含大字段，用于详情查询） -->
+    <sql id="Full_Column_List">
+        id, project_code, request_id, trace_id, biz_no, logical_code, mapping_code, 
+        physical_code, client_ip, gateway_ip, platform_req, platform_resp, physical_req, 
+        physical_resp, retry_count, cost_time, physical_cost_time, status_code, error_msg, 
+        create_time, update_time
+    </sql>
+
+    <!-- 根据 ID 查询详情（包含完整报文） -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT 
+        <include refid="Full_Column_List"/>
+        FROM t_tianshu_transaction_log
+        WHERE id = #{id}
+    </select>
+
+    <!-- 分页查询列表（不包含大字段） -->
+    <select id="listByPage" resultMap="BaseResultMap">
+        SELECT 
+        <include refid="Base_Column_List"/>
+        FROM t_tianshu_transaction_log
+        <where>
+            <if test="projectCode != null and projectCode != ''">
+                AND project_code = #{projectCode}
+            </if>
+            <if test="traceId != null and traceId != ''">
+                AND trace_id = #{traceId}
+            </if>
+            <if test="bizNo != null and bizNo != ''">
+                AND biz_no = #{bizNo}
+            </if>
+            <if test="logicalCode != null and logicalCode != ''">
+                AND logical_code = #{logicalCode}
+            </if>
+            <if test="statusCode != null and statusCode != ''">
+                AND status_code = #{statusCode}
+            </if>
+            <if test="startTime != null">
+                AND create_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND create_time &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <!-- 统计总数 -->
+    <select id="countByPage" resultType="int">
+        SELECT COUNT(1)
+        FROM t_tianshu_transaction_log
+        <where>
+            <if test="projectCode != null and projectCode != ''">
+                AND project_code = #{projectCode}
+            </if>
+            <if test="traceId != null and traceId != ''">
+                AND trace_id = #{traceId}
+            </if>
+            <if test="bizNo != null and bizNo != ''">
+                AND biz_no = #{bizNo}
+            </if>
+            <if test="logicalCode != null and logicalCode != ''">
+                AND logical_code = #{logicalCode}
+            </if>
+            <if test="statusCode != null and statusCode != ''">
+                AND status_code = #{statusCode}
+            </if>
+            <if test="startTime != null">
+                AND create_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND create_time &lt;= #{endTime}
+            </if>
+        </where>
+    </select>
+
+    <!-- 批量插入日志记录 -->
+    <insert id="saveBatch" parameterType="java.util.List">
+        INSERT INTO t_tianshu_transaction_log (
+            project_code, request_id, trace_id, biz_no, logical_code, mapping_code,
+            physical_code, client_ip, gateway_ip, platform_req, platform_resp,
+            physical_req, physical_resp, retry_count, cost_time, physical_cost_time,
+            status_code, error_msg, create_time, update_time
+        ) VALUES
+        <foreach collection="logList" item="log" separator=",">
+            (
+                #{log.projectCode}, #{log.requestId}, #{log.traceId}, #{log.bizNo},
+                #{log.logicalCode}, #{log.mappingCode}, #{log.physicalCode}, #{log.clientIp},
+                #{log.gatewayIp}, #{log.platformReq}, #{log.platformResp}, #{log.physicalReq},
+                #{log.physicalResp}, #{log.retryCount}, #{log.costTime}, #{log.physicalCostTime},
+                #{log.statusCode}, #{log.errorMsg}, NOW(), NOW()
+            )
+        </foreach>
+    </insert>
+
+</mapper>

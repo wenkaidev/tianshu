@@ -1,0 +1,19 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: tianshu-router
+
+# Router 专有配置
+tianshu:
+  router:
+    # 线程池参数
+    thread-pool:
+      core-size: 16
+      max-size: 64
+      queue-capacity: 2048
+      keep-alive-seconds: 60
+    
+    # Admin RPC URL
+    admin-rpc-url: http://localhost:8080

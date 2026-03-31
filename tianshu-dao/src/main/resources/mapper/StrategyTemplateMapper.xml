@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tianshu.dao.mapper.StrategyTemplateMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="StrategyTemplateResultMap" type="com.tianshu.dao.entity.StrategyTemplate">
+        <id column="id" property="id"/>
+        <result column="project_code" property="projectCode"/>
+        <result column="strategy_code" property="strategyCode"/>
+        <result column="strategy_name" property="strategyName"/>
+        <result column="strategy_type" property="strategyType"/>
+        <result column="script_language" property="scriptLanguage"/>
+        <result column="script_content" property="scriptContent"/>
+        <result column="param_schema_json" property="paramSchemaJson"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 查询列 -->
+    <sql id="Base_Column_List">
+        id, project_code, strategy_code, strategy_name, strategy_type,
+        script_language, script_content, param_schema_json, description, status,
+        is_deleted, create_time, update_time
+    </sql>
+
+    <!-- 动态 WHERE 条件 -->
+    <sql id="Where_Clause">
+        WHERE project_code = #{projectCode}
+        AND is_deleted = 0
+        <if test="strategyCode != null and strategyCode != ''">
+            AND strategy_code LIKE CONCAT('%', #{strategyCode}, '%')
+        </if>
+        <if test="strategyName != null and strategyName != ''">
+            AND strategy_name LIKE CONCAT('%', #{strategyName}, '%')
+        </if>
+        <if test="strategyType != null and strategyType != ''">
+            AND strategy_type = #{strategyType}
+        </if>
+    </sql>
+
+    <!-- 根据 ID 查询 -->
+    <select id="selectById" resultMap="StrategyTemplateResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM t_tianshu_strategy_template
+        WHERE id = #{id}
+        AND is_deleted = 0
+    </select>
+
+    <!-- 根据项目编码和策略 CODE 查询 -->
+    <select id="selectByProjectCodeAndStrategyCode" resultMap="StrategyTemplateResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM t_tianshu_strategy_template
+        WHERE project_code = #{projectCode}
+        AND strategy_code = #{strategyCode}
+        AND is_deleted = 0
+    </select>
+
+    <!-- 分页查询 -->
+    <select id="selectByPage" resultMap="StrategyTemplateResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM t_tianshu_strategy_template
+        <include refid="Where_Clause"/>
+        ORDER BY update_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 查询总数 -->
+    <select id="count" resultType="int">
+        SELECT COUNT(*)
+        FROM t_tianshu_strategy_template
+        <include refid="Where_Clause"/>
+    </select>
+
+    <!-- 插入策略模板 -->
+    <insert id="insert" parameterType="com.tianshu.dao.entity.StrategyTemplate" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_tianshu_strategy_template (
+        <if test="projectCode != null">
+            project_code,
+        </if>
+        <if test="strategyCode != null">
+            strategy_code,
+        </if>
+        <if test="strategyName != null">
+            strategy_name,
+        </if>
+        <if test="strategyType != null">
+            strategy_type,
+        </if>
+        <if test="scriptLanguage != null">
+            script_language,
+        </if>
+        <if test="scriptContent != null">
+            script_content,
+        </if>
+        <if test="paramSchemaJson != null">
+            param_schema_json,
+        </if>
+        <if test="description != null">
+            description,
+        </if>
+        <if test="status != null">
+            status,
+        </if>
+        is_deleted,
+        create_time,
+        update_time
+        ) VALUES (
+        <if test="projectCode != null">
+            #{projectCode},
+        </if>
+        <if test="strategyCode != null">
+            #{strategyCode},
+        </if>
+        <if test="strategyName != null">
+            #{strategyName},
+        </if>
+        <if test="strategyType != null">
+            #{strategyType},
+        </if>
+        <if test="scriptLanguage != null">
+            #{scriptLanguage},
+        </if>
+        <if test="scriptContent != null">
+            #{scriptContent},
+        </if>
+        <if test="paramSchemaJson != null">
+            #{paramSchemaJson},
+        </if>
+        <if test="description != null">
+            #{description},
+        </if>
+        <if test="status != null">
+            #{status},
+        </if>
+        0,
+        NOW(),
+        NOW()
+        )
+    </insert>
+
+    <!-- 更新策略模板 -->
+    <update id="update" parameterType="com.tianshu.dao.entity.StrategyTemplate">
+        UPDATE t_tianshu_strategy_template
+        <set>
+            <if test="strategyCode != null">
+                strategy_code = #{strategyCode},
+            </if>
+            <if test="strategyName != null">
+                strategy_name = #{strategyName},
+            </if>
+            <if test="strategyType != null">
+                strategy_type = #{strategyType},
+            </if>
+            <if test="scriptLanguage != null">
+                script_language = #{scriptLanguage},
+            </if>
+            <if test="scriptContent != null">
+                script_content = #{scriptContent},
+            </if>
+            <if test="paramSchemaJson != null">
+                param_schema_json = #{paramSchemaJson},
+            </if>
+            <if test="description != null">
+                description = #{description},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            update_time = NOW(),
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 逻辑删除 -->
+    <delete id="deleteById" parameterType="java.lang.Long">
+        UPDATE t_tianshu_strategy_template
+        SET is_deleted = 1, update_time = NOW()
+        WHERE id = #{id}
+    </delete>
+
+    <!-- 根据项目编码和策略 CODE 逻辑删除 -->
+    <delete id="deleteByProjectCodeAndStrategyCode" parameterType="java.lang.String">
+        UPDATE t_tianshu_strategy_template
+        SET is_deleted = 1, update_time = NOW()
+        WHERE project_code = #{projectCode}
+        AND strategy_code = #{strategyCode}
+    </delete>
+
+</mapper>

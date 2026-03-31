@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tianshu.dao.mapper.RouteMappingMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="RouteMappingResultMap" type="com.tianshu.dao.entity.RouteMapping">
+        <id column="id" property="id"/>
+        <result column="project_code" property="projectCode"/>
+        <result column="mapping_code" property="mappingCode"/>
+        <result column="mapping_name" property="mappingName"/>
+        <result column="logical_code" property="logicalCode"/>
+        <result column="physical_code" property="physicalCode"/>
+        <result column="priority" property="priority"/>
+        <result column="route_condition_script" property="routeConditionScript"/>
+        <result column="strategy_chain_json" property="strategyChainJson"/>
+        <result column="response_template" property="responseTemplate"/>
+        <result column="status" property="status"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <!-- 查询列 -->
+    <sql id="Base_Column_List">
+        id, project_code, mapping_code, mapping_name, logical_code, physical_code, priority,
+        route_condition_script, strategy_chain_json, response_template, status, 
+        is_deleted, create_time, update_time
+    </sql>
+
+    <!-- 动态 WHERE 条件 -->
+    <sql id="Where_Clause">
+        WHERE project_code = #{projectCode}
+        AND is_deleted = 0
+        <if test="logicalCode != null and logicalCode != ''">
+            AND logical_code = #{logicalCode}
+        </if>
+        <if test="mappingCode != null and mappingCode != ''">
+            AND mapping_code LIKE CONCAT('%', #{mappingCode}, '%')
+        </if>
+    </sql>
+
+    <!-- 根据 ID 查询 -->
+    <select id="selectById" resultMap="RouteMappingResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM t_tianshu_route_mapping
+        WHERE id = #{id}
+        AND is_deleted = 0
+    </select>
+
+    <!-- 根据项目编码和映射 CODE 查询 -->
+    <select id="selectByProjectCodeAndMappingCode" resultMap="RouteMappingResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM t_tianshu_route_mapping
+        WHERE project_code = #{projectCode}
+        AND mapping_code = #{mappingCode}
+        AND is_deleted = 0
+    </select>
+
+    <!-- 根据逻辑接口 CODE 查询所有路由映射 (按优先级降序) -->
+    <select id="selectByLogicalCode" resultMap="RouteMappingResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM t_tianshu_route_mapping
+        WHERE project_code = #{projectCode}
+        AND logical_code = #{logicalCode}
+        AND is_deleted = 0
+        ORDER BY priority DESC
+    </select>
+
+    <!-- 统计指定逻辑接口的路由映射数量 -->
+    <select id="countByLogicalCode" resultType="int">
+        SELECT COUNT(*)
+        FROM t_tianshu_route_mapping
+        WHERE project_code = #{projectCode}
+        AND logical_code = #{logicalCode}
+        AND is_deleted = 0
+    </select>
+
+    <!-- 分页查询 -->
+    <select id="selectByPage" resultMap="RouteMappingResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM t_tianshu_route_mapping
+        <include refid="Where_Clause"/>
+        ORDER BY priority DESC, update_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 查询总数 -->
+    <select id="count" resultType="int">
+        SELECT COUNT(*)
+        FROM t_tianshu_route_mapping
+        <include refid="Where_Clause"/>
+    </select>
+
+    <!-- 插入路由映射 -->
+    <insert id="insert" parameterType="com.tianshu.dao.entity.RouteMapping" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_tianshu_route_mapping (
+        <if test="projectCode != null">
+            project_code,
+        </if>
+        <if test="mappingCode != null">
+            mapping_code,
+        </if>
+        <if test="mappingName != null">
+            mapping_name,
+        </if>
+        <if test="logicalCode != null">
+            logical_code,
+        </if>
+        <if test="physicalCode != null">
+            physical_code,
+        </if>
+        <if test="priority != null">
+            priority,
+        </if>
+        <if test="routeConditionScript != null">
+            route_condition_script,
+        </if>
+        <if test="strategyChainJson != null">
+            strategy_chain_json,
+        </if>
+        <if test="responseTemplate != null">
+            response_template,
+        </if>
+        <if test="status != null">
+            status,
+        </if>
+        is_deleted,
+        create_time,
+        update_time
+        ) VALUES (
+        <if test="projectCode != null">
+            #{projectCode},
+        </if>
+        <if test="mappingCode != null">
+            #{mappingCode},
+        </if>
+        <if test="mappingName != null">
+            #{mappingName},
+        </if>
+        <if test="logicalCode != null">
+            #{logicalCode},
+        </if>
+        <if test="physicalCode != null">
+            #{physicalCode},
+        </if>
+        <if test="priority != null">
+            #{priority},
+        </if>
+        <if test="routeConditionScript != null">
+            #{routeConditionScript},
+        </if>
+        <if test="strategyChainJson != null">
+            #{strategyChainJson},
+        </if>
+        <if test="responseTemplate != null">
+            #{responseTemplate},
+        </if>
+        <if test="status != null">
+            #{status},
+        </if>
+        0,
+        NOW(),
+        NOW()
+        )
+    </insert>
+
+    <!-- 更新路由映射 -->
+    <update id="update" parameterType="com.tianshu.dao.entity.RouteMapping">
+        UPDATE t_tianshu_route_mapping
+        <set>
+            <if test="mappingCode != null">
+                mapping_code = #{mappingCode},
+            </if>
+            <if test="mappingName != null">
+                mapping_name = #{mappingName},
+            </if>
+            <if test="logicalCode != null">
+                logical_code = #{logicalCode},
+            </if>
+            <if test="physicalCode != null">
+                physical_code = #{physicalCode},
+            </if>
+            <if test="priority != null">
+                priority = #{priority},
+            </if>
+            <if test="routeConditionScript != null">
+                route_condition_script = #{routeConditionScript},
+            </if>
+            <if test="strategyChainJson != null">
+                strategy_chain_json = #{strategyChainJson},
+            </if>
+            <if test="responseTemplate != null">
+                response_template = #{responseTemplate},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            update_time = NOW(),
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 逻辑删除 -->
+    <delete id="deleteById" parameterType="java.lang.Long">
+        UPDATE t_tianshu_route_mapping
+        SET is_deleted = 1, update_time = NOW()
+        WHERE id = #{id}
+    </delete>
+
+    <!-- 根据逻辑接口 CODE 批量删除 -->
+    <delete id="deleteByLogicalCode" parameterType="java.lang.String">
+        UPDATE t_tianshu_route_mapping
+        SET is_deleted = 1, update_time = NOW()
+        WHERE project_code = #{projectCode}
+        AND logical_code = #{logicalCode}
+    </delete>
+
+</mapper>
