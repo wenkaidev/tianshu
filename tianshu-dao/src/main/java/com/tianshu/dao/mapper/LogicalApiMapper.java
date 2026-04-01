@@ -24,6 +24,13 @@ public interface LogicalApiMapper extends BaseMapper {
                                                   @Param("logicalCode") String logicalCode);
 
     /**
+     * 根据逻辑 CODE 查询（支持跨项目）
+     * @param logicalCode 逻辑接口编码
+     * @return 所有匹配的逻辑接口列表
+     */
+    List<LogicalApi> selectByLogicalCode(@Param("logicalCode") String logicalCode);
+
+    /**
      * 查询所有逻辑接口（不过滤已删除）
      * @return 所有逻辑接口列表
      */

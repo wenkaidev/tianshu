@@ -48,23 +48,61 @@ public class ConfigQueryService {
      */
     public List<LogicalApiConfig> getAllFullConfigs() {
         log.info("[配置查询] 开始查询全量逻辑 API 配置...");
-        
-        // 步骤 1: 查询所有 LogicalApi
-        List<LogicalApi> logicalApis = logicalApiMapper.selectAll();
-        if (logicalApis == null || logicalApis.isEmpty()) {
-            log.warn("[配置查询] 未查询到任何逻辑 API 配置");
-            return Collections.emptyList();
+        return getFullConfigsByApiCodes(null);
+    }
+
+    /**
+     * 根据指定的 apiCode 列表获取完整配置
+     * 用于增量更新场景
+     * 
+     * @param apiCodes 逻辑接口编码列表，为 null 时查询全部
+     * @return 完整的逻辑 API 配置列表
+     */
+    public List<LogicalApiConfig> getFullConfigsByApiCodes(List<String> apiCodes) {
+        if (apiCodes == null || apiCodes.isEmpty()) {
+            log.info("[配置查询] 未指定 apiCode 列表，查询全部配置...");
+            // 查询所有 LogicalApi
+            List<LogicalApi> logicalApis = logicalApiMapper.selectAll();
+            if (logicalApis == null || logicalApis.isEmpty()) {
+                log.warn("[配置查询] 未查询到任何逻辑 API 配置");
+                return Collections.emptyList();
+            }
+            log.info("[配置查询] 查询到 {} 个逻辑 API，开始组装完整配置...", logicalApis.size());
+            
+            // 为每个 LogicalApi 组装完整配置
+            List<LogicalApiConfig> configs = logicalApis.stream()
+                .map(this::assembleFullConfig)
+                .collect(Collectors.toList());
+            
+            log.info("[配置查询] 配置组装完成，共 {} 个完整配置", configs.size());
+            return configs;
+        } else {
+            log.info("[配置查询] 根据指定的 {} 个 apiCode 查询配置...", apiCodes.size());
+            List<LogicalApiConfig> configs = new ArrayList<>();
+            
+            // 遍历每个 apiCode 进行查询
+            for (String apiCode : apiCodes) {
+                try {
+                    // 先查询所有项目中的该 apiCode（因为可能跨项目）
+                    List<LogicalApi> logicalApis = logicalApiMapper.selectByLogicalCode(apiCode);
+                    if (logicalApis != null && !logicalApis.isEmpty()) {
+                        for (LogicalApi api : logicalApis) {
+                            LogicalApiConfig config = assembleFullConfig(api);
+                            configs.add(config);
+                            log.info("[配置查询] 已查询 apiCode: {} (projectCode: {})", 
+                                apiCode, api.getProjectCode());
+                        }
+                    } else {
+                        log.warn("[配置查询] 未找到 apiCode: {} 的配置", apiCode);
+                    }
+                } catch (Exception e) {
+                    log.error("[配置查询] 查询 apiCode: {} 失败", apiCode, e);
+                }
+            }
+            
+            log.info("[配置查询] 增量查询完成，共 {} 个完整配置", configs.size());
+            return configs;
         }
-        
-        log.info("[配置查询] 查询到 {} 个逻辑 API，开始组装完整配置...", logicalApis.size());
-        
-        // 步骤 2: 为每个 LogicalApi 组装完整配置
-        List<LogicalApiConfig> configs = logicalApis.stream()
-            .map(this::assembleFullConfig)
-            .collect(Collectors.toList());
-        
-        log.info("[配置查询] 配置组装完成，共 {} 个完整配置", configs.size());
-        return configs;
     }
 
     /**

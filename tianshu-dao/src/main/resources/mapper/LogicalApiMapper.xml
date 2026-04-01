@@ -57,6 +57,16 @@
         AND is_deleted = 0
     </select>
 
+    <!-- 根据逻辑 CODE 查询（支持跨项目） -->
+    <select id="selectByLogicalCode" resultMap="LogicalApiResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM t_tianshu_logical_api
+        WHERE logical_code = #{logicalCode}
+        AND is_deleted = 0
+        ORDER BY project_code ASC
+    </select>
+
     <!-- 查询所有逻辑接口（不过滤已删除） -->
     <select id="selectAll" resultMap="LogicalApiResultMap">
         SELECT
