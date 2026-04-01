@@ -1,5 +1,6 @@
 package com.tianshu.router.core.engine;
 
+import com.tianshu.common.enums.TianShuStatusEnum;
 import com.tianshu.dao.entity.TransactionLog;
 import com.tianshu.router.core.chain.DefaultTianShuFilterChain;
 import com.tianshu.router.core.chain.TianShuFilter;
@@ -58,7 +59,7 @@ public class TianShuEngine {
             } catch (Exception e) {
                 // 顶级全局异常兜底：防止某个 Filter 发生了未捕获的空指针等严重 Bug 导致网关卡死
                 log.error("[TianShu Engine] 责任链执行发生严重系统级异常，请求中断：{}", ctx.getTraceId(), e);
-                ctx.markError("Gateway Internal Engine Error: " + e.getMessage(), e);
+                ctx.markError(TianShuStatusEnum.ERROR.getCode(),"Gateway Internal Engine Error: " + e.getMessage());
                 // 这里可以根据需要，给 context 组装一个通用的 HTTP 500 报文返回
             }
             
@@ -72,7 +73,7 @@ public class TianShuEngine {
             // 1. 如果 CompletableFuture 本身抛出了不可预知的异常
             if (exception != null) {
                 log.error("[TianShu Engine] CompletableFuture 发生底层调度异常", exception);
-                ctx.markError("Async Dispatch Error", exception);
+                ctx.markError(TianShuStatusEnum.ERROR.getCode(),"Async Dispatch Error");
             }
 
             // 2. 将最终的上下文数据组装成日志实体

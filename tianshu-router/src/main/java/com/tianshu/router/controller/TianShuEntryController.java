@@ -9,10 +9,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.StreamUtils;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.servlet.http.HttpServletRequest;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -27,25 +35,36 @@ public class TianShuEntryController {
     private TianShuEngine tianShuEngine;
 
     /**
-     * 拦截所有进来的 HTTP 请求 (不需要写各种 GetMapping/PostMapping)
+     * 拦截所有进来的 HTTP 请求
      * 
      * @param request Servlet 请求对象
      * @return CompletableFuture<ResponseEntity<String>> 异步返回 HTTP 响应
      */
-    @RequestMapping("/**")
-    public CompletableFuture<ResponseEntity<String>> handleRequest(HttpServletRequest request) {
+    @PostMapping("/**")
+    public CompletableFuture<ResponseEntity<String>> handleRequest(HttpServletRequest request) throws IOException {
         
         // 1. 组装初始的 TianShuContext
         TianShuContext context = TianShuContext.init();
         context.setClientIp(request.getRemoteAddr());
         context.setRequestMethod(request.getMethod());
         context.setRequestPath(request.getRequestURI());
-        
+
+        //  2：榨干所有的 HTTP Headers
+        Map<String, String> headerMap = new HashMap<>();
+        Enumeration<String> headerNames = request.getHeaderNames();
+        while (headerNames != null && headerNames.hasMoreElements()) {
+            String headerName = headerNames.nextElement();
+            headerMap.put(headerName, request.getHeader(headerName));
+        }
+        context.setRequestHeaders(headerMap);
+
+        // 3：提取请求正文 (Body)
+        // 利用 Spring 的工具类，直接将底层的 InputStream 拷贝成 UTF-8 字符串
+        String requestBody = StreamUtils.copyToString(request.getInputStream(), StandardCharsets.UTF_8);
+        context.setPlatformReqBody(requestBody);
+
         // 记录请求信息
-        log.info("[TianShu Gateway] 收到请求：{} {} from {}", 
-                request.getMethod(), 
-                request.getRequestURI(), 
-                request.getRemoteAddr());
+        log.info("[TianShu] 收到请求：{} {} \nBody: {}", request.getMethod(), request.getRequestURI(), context.getPlatformReqBody());
 
         // 2. 将 Context 交给网关引擎处理，拿到 Future
         CompletableFuture<TianShuContext> engineFuture = tianShuEngine.process(context);
@@ -56,7 +75,7 @@ public class TianShuEntryController {
             // a. 构建响应报文（临时实现，后续由 ResponseRenderFilter 填充真实数据）
             String responseBody = buildResponseBody(finalContext);
             
-            // b. 组装 HTTP 响应头 (比如指定返回的是 JSON)
+            // b. 组装 HTTP 响应头
             HttpHeaders headers = new HttpHeaders();
             headers.add(HttpHeaders.CONTENT_TYPE, "application/json;charset=UTF-8");
             

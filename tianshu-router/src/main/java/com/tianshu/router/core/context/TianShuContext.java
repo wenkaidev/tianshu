@@ -1,12 +1,15 @@
 package com.tianshu.router.core.context;
 
+import com.tianshu.common.model.LogicalApiConfig;
+import com.tianshu.common.model.PhysicalApiConfig;
+import com.tianshu.common.model.RouteMappingConfig;
 import lombok.Data;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 天枢天枢极简版上下文 POJO
+ * 天枢上下文
  * 承载请求链路中的所有状态和数据
  */
 @Data
@@ -26,31 +29,16 @@ public class TianShuContext {
     private long endTime;              // 天枢处理完请求的绝对毫秒时间戳
 
     // =====================================================================
-    // 区块 2：逻辑路由元数据 (对应 t_tianshu_logical_api & t_tianshu_route_mapping)
+    // 区块 2：配置元数据
     // 填充时机：LogicalRouteMatchFilter (Order: 20) 从内存缓存中拉取
     // =====================================================================
     private String logicalApiCode;       // 命中的逻辑接口编码
-    private Integer isLogicalMock;       // 是否开启逻辑层挡板 (1:是 0:否)
-    private String logicalMockResponse;  // 逻辑层挡板响应报文 (JSON)
-
-    private String routeMappingId;       // 命中的底层路由规则 ID
-    private String strategyChainJson;    // 绑定的策略链 JSON 数组 (含 PRE 和 POST 脚本 ID)
-    private String responseTemplate;     // 响应报文渲染模板 (如 {"code":"200", "data": ${physicalResp}})
+    private LogicalApiConfig logicalApiConfig;
+    private RouteMappingConfig routeMappingConfig;
+    private PhysicalApiConfig physicalApiConfig;
 
     // =====================================================================
-    // 区块 3：物理外呼元数据 (对应 t_tianshu_physical_api)
-    // 填充时机：LogicalRouteMatchFilter (Order: 20) 连带拉取
-    // =====================================================================
-    private String physicalApiId;        // 目标物理接口 ID
-    private String protocolType;         // 协议类型 (HTTP, TCP, CUSTOM)
-    private String physicalUrl;          // 目标物理 URL / IP端口
-    private Integer physicalTimeout;     // 外呼超时时间 (毫秒)
-    private String requestTemplate;      // 外呼请求报文渲染模板
-    private Integer isPhysicalMock;      // 是否开启物理层挡板 (1:是 0:否)
-    private String physicalMockResponse; // 物理层挡板响应报文
-
-    // =====================================================================
-    // 区块 4：四大核心报文载体 (对应 t_tianshu_transaction_log 的 longtext 字段)
+    // 区块 3：四大核心报文载体 (对应 t_tianshu_transaction_log 的 longtext 字段)
     // 填充时机：贯穿整个责任链生命周期
     // =====================================================================
     private String platformReqBody;      // 1. 接收到的原始请求 Body (EntryController 填充)
@@ -59,7 +47,7 @@ public class TianShuContext {
     private String platformRespBody;     // 4. 渲染后返回给前端的最终报文 (ResponseRenderFilter 填充)
 
     // =====================================================================
-    // 区块 5：执行状态与度量指标 (对应 t_tianshu_transaction_log 的结果字段)
+    // 区块 4：执行状态与度量指标 (对应 t_tianshu_transaction_log 的结果字段)
     // 填充时机：Engine 的 catch 块 & ProtocolInvoker & RedisCacheFilter
     // =====================================================================
     private String statusCode = "SUCCESS"; // 最终状态 (SUCCESS, ERROR, TIMEOUT, MOCK, CACHE_HIT)
@@ -67,7 +55,7 @@ public class TianShuContext {
     private long physicalCostTime = 0;   // 真实网络外呼耗时 (毫秒)
 
     // =====================================================================
-    // 区块 6：动态数据池 (业务解耦与运行时扩展)
+    // 区块 5：动态数据池 (业务解耦与运行时扩展)
     // =====================================================================
     /**
      * 业务数据池：专供 Groovy 脚本 (t_tianshu_strategy_template) 和 ${} 模板引擎使用。
@@ -101,8 +89,9 @@ public class TianShuContext {
     /**
      * 标记错误状态
      */
-    public void markError(String message, Throwable e) {
+    public void markError(String statusCode, String message) {
         this.endTime = System.currentTimeMillis();
+        this.statusCode = statusCode;
         this.errorMsg = message;
     }
     

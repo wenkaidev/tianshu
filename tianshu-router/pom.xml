@@ -71,6 +71,13 @@
             <version>${groovy.version}</version>
         </dependency>
         
+        <!-- FastJSON (用于 JSON 解析) -->
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>fastjson</artifactId>
+            <version>1.2.83</version>
+        </dependency>
+        
         <!-- Spring Boot DevTools -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

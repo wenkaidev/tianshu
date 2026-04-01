@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 天枢网关 Redis 操作管理器
+ * 天枢 Redis 操作管理器
  * 封装 Redis 的 Get/Set/TTL/分布式锁等常用操作
  */
 @Slf4j
