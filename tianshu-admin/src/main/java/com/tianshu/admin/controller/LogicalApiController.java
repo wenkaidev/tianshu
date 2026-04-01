@@ -1,5 +1,6 @@
 package com.tianshu.admin.controller;
 
+import com.tianshu.admin.service.AdminRedisService;
 import com.tianshu.admin.service.LogicalApiService;
 import com.tianshu.common.result.Result;
 import com.tianshu.dao.entity.LogicalApi;
@@ -25,6 +26,9 @@ public class LogicalApiController {
     @Autowired
     private LogicalApiService logicalApiService;
 
+    @Autowired
+    private AdminRedisService adminRedisService;
+
     /**
      * 保存逻辑接口及路由映射（聚合保存）
      */
@@ -44,6 +48,9 @@ public class LogicalApiController {
             
             // 聚合保存
             logicalApiService.save(logicalApi, routeMappings);
+            
+            // 发布配置更新广播，通知所有 Router 节点
+            adminRedisService.publishConfigUpdate(logicalApi.getLogicalCode());
             
             Map<String, Object> data = new HashMap<>();
             data.put("id", logicalApi.getId());
