@@ -2,11 +2,13 @@ package com.tianshu.router.filters.post;
 
 import com.tianshu.router.core.chain.TianShuFilter;
 import com.tianshu.router.core.chain.TianShuFilterChain;
+import org.springframework.stereotype.Component;
 
 /**
  * 响应渲染过滤器
  * Order = 120: 渲染出最终返回的 JSON
  */
+@Component
 public class ResponseRenderFilter implements TianShuFilter {
     
     @Override

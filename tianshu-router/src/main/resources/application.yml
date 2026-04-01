@@ -21,9 +21,9 @@ spring:
   # Redis 配置
   data:
     redis:
-      host: localhost
+      host: 36.151.148.182
       port: 6379
-      password:
+      password: 123456
       database: 0
       lettuce:
         pool:

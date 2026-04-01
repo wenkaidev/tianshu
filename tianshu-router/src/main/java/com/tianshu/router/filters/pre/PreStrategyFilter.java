@@ -2,11 +2,13 @@ package com.tianshu.router.filters.pre;
 
 import com.tianshu.router.core.chain.TianShuFilter;
 import com.tianshu.router.core.chain.TianShuFilterChain;
+import org.springframework.stereotype.Component;
 
 /**
  * 前置策略过滤器
  * Order = 30: 执行 Groovy 前置安全/清洗脚本
  */
+@Component
 public class PreStrategyFilter implements TianShuFilter {
     
     @Override

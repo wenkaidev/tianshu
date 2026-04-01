@@ -2,11 +2,13 @@ package com.tianshu.router.filters.route;
 
 import com.tianshu.router.core.chain.TianShuFilter;
 import com.tianshu.router.core.chain.TianShuFilterChain;
+import org.springframework.stereotype.Component;
 
 /**
  * 物理挡板过滤器
  * Order = 50: 物理接口 Mock 拦截
  */
+@Component
 public class PhysicalMockFilter implements TianShuFilter {
     
     @Override
