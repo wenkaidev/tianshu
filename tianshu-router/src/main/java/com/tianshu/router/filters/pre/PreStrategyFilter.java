@@ -11,48 +11,66 @@ import com.tianshu.router.core.context.TianShuContextHolder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * 前置策略过滤器
- * Order = 30: 执行 Groovy 前置脚本
+ * 🌟 天枢 - 前置策略过滤器 (纯粹的脚本执行引擎)
+ * 职责：遍历并执行挂载的 Groovy 前置脚本，直接对 BusinessData 内存进行读写修改
  */
 @Slf4j
 @Component
 public class PreStrategyFilter implements TianShuFilter {
-    
+
     @Override
     public int getOrder() {
-        return 30;
+        return 30; // 在报文解析 (Order=28) 之后执行
     }
-    
+
     @Override
     public void doFilter(TianShuFilterChain chain) {
-        // 实现 Groovy 前置脚本执行逻辑
         TianShuContext context = TianShuContextHolder.getContext();
-
-        // 1. O(1) 极速拿到刚才缓存里组装好的当前路由配置
         RouteMappingConfig routeMapping = context.getRouteMappingConfig();
 
-        // 2. 重点：直接拿提前准备好的前置策略 List，没有数据库，没有 JSON 解析！
+        // 1. 极速获取提前组装好的只读策略列表
         List<StrategyConfig> preStrategies = routeMapping.getPreStrategies();
 
-        // 3. 判空防呆
-        if (preStrategies != null && !preStrategies.isEmpty()) {
+        // 2. 如果没有挂载任何前置策略，直接放行，零性能损耗
+        if (preStrategies == null || preStrategies.isEmpty()) {
+            chain.doFilter();
+            return;
+        }
 
-            // 4. 依次执行 Groovy 脚本
-            for (StrategyConfig strategy : preStrategies) {
-                try {
-                    // 调用 Groovy 沙箱执行真正的代码
-                    GroovySandboxUtil.execute(strategy.getScriptContent(), context.getBusinessData());
-                } catch (Exception e) {
-                    context.markError(TianShuStatusEnum.ERROR.getCode(),"策略执行失败: " + strategy.getStrategyName());
-                    return; // 中断责任链
-                }
+        // ==========================================
+        // 🌟 核心动作：构建 Groovy 沙箱的执行环境
+        // ==========================================
+        Map<String, Object> scriptEnv = new HashMap<>();
+
+        // 💡 直接把上一关 (PayloadParseFilter) 已经解析好并塞满数据的 BusinessData 的内存引用传进去！
+        // 脚本里的任何 data.put() 都会直接修改这块内存。
+        scriptEnv.put("data", context.getBusinessData());
+
+        // 顺便暴露 Header，方便脚本做类似 headers.get("token") 的鉴权校验
+        scriptEnv.put("headers", context.getRequestHeaders());
+
+        // ==========================================
+        // 🌟 依次执行前置策略脚本
+        // ==========================================
+        for (StrategyConfig strategy : preStrategies) {
+            try {
+                log.debug("[PreStrategy] 开始执行前置脚本: {}", strategy.getStrategyName());
+
+                // 丢进沙箱执行。不接收返回值，因为数据已经通过引用被原地篡改了！
+                GroovySandboxUtil.execute(strategy.getScriptContent(), scriptEnv);
+
+            } catch (Exception e) {
+                context.markError(TianShuStatusEnum.ERROR.getCode(),"前置策略 [" + strategy.getStrategyName() + "] 执行失败: " + e.getMessage());
+                return; // 中断责任链
             }
         }
 
-        // 顺利执行完所有前置策略，进入下一个 Filter
+        // 3. 脚本全部通关，放行！此时 context 里的 BusinessData 已经被洗得干干净净、服服帖帖了。
         chain.doFilter();
     }
 }

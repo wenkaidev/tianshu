@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 /**
- * 🌟 天枢网关 - 逻辑层挡板(Mock)过滤器
+ * 天枢 - 逻辑层挡板(Mock)过滤器
  * 职责：检查逻辑接口是否开启了 Mock。如果开启，直接返回 Mock 报文并中断责任链。
  */
 @Slf4j
