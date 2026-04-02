@@ -40,4 +40,19 @@ public enum TianShuStatusEnum {
         this.httpStatus = httpStatus;
         this.desc = desc;
     }
+    
+    /**
+     * 根据 code 查询 httpStatus
+     * @param code 状态码
+     * @return httpStatus，查不到返回 500
+     */
+    public static int getHttpStatusByCode(String code) {
+        for (TianShuStatusEnum status : values()) {
+            if (status.getCode().equals(code)) {
+                return status.getHttpStatus();
+            }
+        }
+        return 500;
+    }
+    
 }

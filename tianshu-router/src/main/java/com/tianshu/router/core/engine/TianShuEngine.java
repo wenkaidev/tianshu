@@ -60,7 +60,6 @@ public class TianShuEngine {
                 // 顶级全局异常兜底：防止某个 Filter 发生了未捕获的空指针等严重 Bug 导致网关卡死
                 log.error("[TianShu Engine] 责任链执行发生严重系统级异常，请求中断：{}", ctx.getTraceId(), e);
                 ctx.markError(TianShuStatusEnum.ERROR.getCode(),"Gateway Internal Engine Error: " + e.getMessage());
-                // 这里可以根据需要，给 context 组装一个通用的 HTTP 500 报文返回
             }
             
             return ctx; // 返回给后面的 whenComplete 使用

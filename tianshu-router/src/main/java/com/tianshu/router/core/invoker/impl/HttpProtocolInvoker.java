@@ -1,5 +1,6 @@
 package com.tianshu.router.core.invoker.impl;
 
+import com.tianshu.common.enums.ProtocolTypeEnum;
 import com.tianshu.common.model.PhysicalApiConfig;
 import com.tianshu.router.core.context.TianShuContext;
 import com.tianshu.router.core.invoker.AbstractProtocolInvoker;
@@ -36,7 +37,7 @@ public class HttpProtocolInvoker extends AbstractProtocolInvoker {
 
     @Override
     public String supportProtocol() {
-        return "HTTP"; //  HTTP 和 HTTPS 统一用这个处理
+        return ProtocolTypeEnum.HTTP.getCode(); //  HTTP 和 HTTPS 统一用这个处理
     }
 
     @Override
@@ -55,10 +56,10 @@ public class HttpProtocolInvoker extends AbstractProtocolInvoker {
         // ==========================================
         // 注意：我们通过 defaultHttpClient.newBuilder() 创建了一个浅拷贝的 client。
         // 它与 defaultHttpClient 共享底层的 ConnectionPool，但拥有独立的读写超时时间！
-        // 这是 OkHttp 最优雅的设计，完美契合网关“每个接口超时时间不同”的需求。
+        // 这是 OkHttp 最优雅的设计，完美契合“每个接口超时时间不同”的需求。
         OkHttpClient dynamicClient = defaultHttpClient.newBuilder()
-                .readTimeout(timeout, TimeUnit.MILLISECONDS)
-                .writeTimeout(timeout, TimeUnit.MILLISECONDS)
+                .readTimeout(physicalApi.getReadTimeoutMs(), TimeUnit.MILLISECONDS)
+                .connectTimeout(timeout, TimeUnit.MILLISECONDS)
                 .build();
 
         // ==========================================
@@ -81,6 +82,7 @@ public class HttpProtocolInvoker extends AbstractProtocolInvoker {
                 }
             }
         }
+        contentType = physicalApi.getHttpContentType();
 
         // 2. 组装请求体与 HTTP Method
         if (requiresRequestBody(method)) {

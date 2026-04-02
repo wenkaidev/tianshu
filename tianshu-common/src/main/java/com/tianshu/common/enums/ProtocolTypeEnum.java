@@ -10,14 +10,13 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum ProtocolTypeEnum {
     
-    HTTP(1, "HTTP", "超文本传输协议"),
-    HTTPS(2, "HTTPS", "安全的 HTTP 协议"),
-    TCP(3, "TCP", "传输控制协议"),
-    GRPC(4, "gRPC", "高性能 RPC 框架"),
-    DUBBO(5, "Dubbo", "阿里巴巴 RPC 框架"),
-    CUSTOM(6, "CUSTOM", "自定义协议");
+    HTTP("HTTP", "HTTP", "超文本传输协议"),
+    TCP("TCP", "TCP", "传输控制协议"),
+    GRPC("gRPC", "gRPC", "高性能 RPC 框架"),
+    DUBBO("Dubbo", "Dubbo", "阿里巴巴 RPC 框架"),
+    CUSTOM("CUSTOM", "CUSTOM", "自定义协议");
     
-    private final Integer code;
+    private final String code;
     private final String name;
     private final String description;
     

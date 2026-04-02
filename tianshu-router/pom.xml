@@ -78,6 +78,13 @@
             <version>2.3.32</version>
         </dependency>
         
+        <!-- OkHttp (HTTP 客户端) -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp</artifactId>
+            <version>4.12.0</version>
+        </dependency>
+        
         <!-- FastJSON (用于 JSON 解析) -->
         <dependency>
             <groupId>com.alibaba</groupId>

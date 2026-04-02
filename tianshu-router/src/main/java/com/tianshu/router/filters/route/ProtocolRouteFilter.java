@@ -15,7 +15,7 @@ import org.springframework.util.StringUtils;
 import java.net.ConnectException;
 
 /**
- * 🌟 天枢 - 物理外呼路由过滤器
+ * 天枢 - 物理外呼路由过滤器
  * 职责：根据物理接口的协议类型，动态选取 Invoker 发起真正的网络请求
  */
 @Slf4j

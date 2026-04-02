@@ -4,7 +4,9 @@ import com.tianshu.common.model.LogicalApiConfig;
 import com.tianshu.common.model.PhysicalApiConfig;
 import com.tianshu.common.model.RouteMappingConfig;
 import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
 
+import java.net.InetAddress;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -12,6 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 天枢上下文
  * 承载请求链路中的所有状态和数据
  */
+@Slf4j
 @Data
 public class TianShuContext {
 
@@ -22,6 +25,7 @@ public class TianShuContext {
     private String requestId;            // 天枢内部唯一流水号 (UUID)
     private String traceId;              // 全局链路追踪号 (从 Header 中提取，如 X-B3-TraceId)
     private String clientIp;             // 真实客户端 IP
+    private String gatewayIp;             // 真实天枢 IP
     private String requestMethod;        // HTTP 方法 (GET, POST 等)
     private String requestPath;          // 原始请求路径 (如 /api/v1/user/info)
     private Map<String, String> requestHeaders; // 原始请求头 (用于下游透传或鉴权)
@@ -50,7 +54,7 @@ public class TianShuContext {
     // 区块 4：执行状态与度量指标 (对应 t_tianshu_transaction_log 的结果字段)
     // 填充时机：Engine 的 catch 块 & ProtocolInvoker & RedisCacheFilter
     // =====================================================================
-    private String statusCode = "SUCCESS"; // 最终状态 (SUCCESS, ERROR, TIMEOUT, MOCK, CACHE_HIT)
+    private String statusCode; // 最终状态 (SUCCESS, ERROR, TIMEOUT, MOCK)
     private String errorMsg;             // 异常堆栈或错误描述 (限长 2000)
     private long physicalCostTime = 0;   // 真实网络外呼耗时 (毫秒)
 
@@ -65,7 +69,6 @@ public class TianShuContext {
 
     /**
      * 系统扩展池：供各个 TianShuFilter 之间安全地传递 Java 内部对象。
-     * 例如：RateLimitFilter 验证完毕后，将 remainingTokens 放进来，打日志时取用。
      */
     private final Map<String, Object> systemExtMap = new ConcurrentHashMap<>(8);
     
@@ -74,9 +77,32 @@ public class TianShuContext {
      */
     public static TianShuContext init() {
         TianShuContext context = new TianShuContext();
-        context.setTraceId(java.util.UUID.randomUUID().toString());
         context.setStartTime(System.currentTimeMillis());
         return context;
+    }
+
+    /**
+     * 设置网关 IP（自动获取本机真实 IP）
+     */
+    public void setGatewayIp() {
+        try {
+            // 获取本机 InetAddress（会自动选择对外的网卡 IP）
+            InetAddress inetAddress = InetAddress.getLocalHost();
+            String hostAddress = inetAddress.getHostAddress();
+
+            // 处理 IPv6 的本地回环地址
+            if ("0:0:0:0:0:0:0:1".equals(hostAddress)) {
+                this.gatewayIp = "127.0.0.1";
+            } else {
+                this.gatewayIp = hostAddress;
+            }
+
+            log.debug("[TianShu Context] 网关 IP: {}", this.gatewayIp);
+        } catch (Exception e) {
+            // 极端情况下（如 DNS 解析失败），使用兜底值
+            this.gatewayIp = "127.0.0.1";
+            log.warn("[TianShu Context] 无法获取网关 IP, 使用默认值 127.0.0.1", e);
+        }
     }
     
     /**
