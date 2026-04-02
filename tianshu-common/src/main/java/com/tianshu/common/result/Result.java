@@ -70,7 +70,7 @@ public class Result<T> implements Serializable {
     /**
      * 失败返回结果（带错误码）
      */
-    public static <T> Result<T> error(Integer code, String message) {
-        return new Result<>(code, message, null);
+    public static <T> Result<T> error(Integer code, String message, T data) {
+        return new Result<>(code, message, data);
     }
 }

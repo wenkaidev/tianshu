@@ -1,6 +1,7 @@
 package com.tianshu.router.controller;
 
 import com.tianshu.common.enums.TianShuStatusEnum;
+import com.tianshu.common.result.Result;
 import com.tianshu.router.core.context.TianShuContext;
 import com.tianshu.router.core.engine.TianShuEngine;
 import lombok.extern.slf4j.Slf4j;
@@ -39,7 +40,7 @@ public class TianShuEntryController {
      * @return CompletableFuture<ResponseEntity<String>> 异步返回 HTTP 响应
      */
     @PostMapping("/**")
-    public CompletableFuture<ResponseEntity<String>> handleRequest(HttpServletRequest request) throws IOException {
+    public CompletableFuture<Result<Object>> handleRequest(HttpServletRequest request) throws IOException {
         
         // 1. 组装初始的 TianShuContext
         TianShuContext context = TianShuContext.init();
@@ -68,29 +69,33 @@ public class TianShuEntryController {
         // 2. 将 Context 交给网关引擎处理，拿到 Future
         CompletableFuture<TianShuContext> engineFuture = tianShuEngine.process(context);
 
-        // 3. 核心转换：将引擎返回的 Context，转换为 Spring 能认识的 ResponseEntity，然后直接 return！
+        // 3. 核心转换：将引擎返回的 Context，转换为 Result 对象，然后直接 return！
         return engineFuture.thenApply(finalContext -> {
             
             // a. 构建响应报文（临时实现，后续由 ResponseRenderFilter 填充真实数据）
-            String responseBody = finalContext.getPlatformRespBody();
+            Object responseBody = finalContext.getPlatformRespBody();
             
-            // b. 组装 HTTP 响应头
-            HttpHeaders headers = new HttpHeaders();
-            headers.add(HttpHeaders.CONTENT_TYPE, "application/json;charset=UTF-8");
+            // b. 根据网关的执行状态，决定 HTTP 状态码
+            int httpStatus = TianShuStatusEnum.getHttpStatusByCode(finalContext.getStatusCode());
             
-            // c. 根据网关的执行状态，决定 HTTP 状态码
-            HttpStatus httpStatus = HttpStatus.valueOf(TianShuStatusEnum.getHttpStatusByCode(finalContext.getStatusCode()));
+            // c. 判断是否成功，构建 Result 对象
+            Result<Object> result;
+            if (httpStatus >= 200 && httpStatus < 300) {
+                result = Result.success(responseBody);
+            } else {
+                result = Result.error(httpStatus, finalContext.getErrorMsg(), responseBody);
+            }
 
             // d. 记录响应信息
             log.info("[TianShu-Router] 请求完成：{} {}, 状态：{}, HTTP: {}, 耗时：{}ms",
                     finalContext.getTraceId(),
                     finalContext.getRequestPath(),
                     finalContext.getStatusCode(),
-                    httpStatus.value(),
+                    httpStatus,
                     finalContext.getCostTime());
 
             // e. 返回给 Spring MVC，Spring 会负责把它写入底层的 TCP Socket 发给客户端
-            return new ResponseEntity<>(responseBody, headers, httpStatus);
+            return result;
         });
     }
 

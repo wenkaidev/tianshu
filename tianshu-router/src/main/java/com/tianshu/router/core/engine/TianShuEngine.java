@@ -91,26 +91,34 @@ public class TianShuEngine {
      */
     private TransactionLog buildLogEntity(TianShuContext context) {
         TransactionLog entity = new TransactionLog();
+        entity.setProjectCode(context.getLogicalApiConfig().getProjectCode());
         entity.setRequestId(context.getTraceId());
         entity.setTraceId(context.getTraceId());
         entity.setClientIp(context.getClientIp());
+        entity.setGatewayIp(context.getGatewayIp());
         entity.setStatusCode(context.getStatusCode());
         entity.setErrorMsg(context.getErrorMsg());
-        
+
+        entity.setLogicalCode(context.getLogicalApiCode());
+        entity.setMappingCode(context.getRouteMappingConfig().getMappingCode());
+        entity.setPhysicalCode(context.getPhysicalApiConfig().getPhysicalCode());
+
         // 截断超长异常堆栈，防止超过数据库 TEXT 字段长度
         if (entity.getErrorMsg() != null && entity.getErrorMsg().length() > 2000) {
             entity.setErrorMsg(entity.getErrorMsg().substring(0, 2000) + "...");
         }
         
-        // TODO: 四大报文字段需要根据实际业务填充
-        // entity.setPlatformReq(context.getPlatformReqBody());
-        // entity.setPhysicalReq(context.getPhysicalReqBody());
-        // entity.setPhysicalResp(context.getPhysicalRespBody());
-        // entity.setPlatformResp(context.getPlatformRespBody());
-        
+        // 四大报文字段需要根据实际业务填充
+         entity.setPlatformReq(context.getPlatformReqBody());
+         entity.setPhysicalReq(context.getPhysicalReqBody());
+         entity.setPhysicalResp(context.getPhysicalRespBody());
+         entity.setPlatformResp(context.getPlatformRespBody());
+
+         entity.setRetryCount(0);//重试次数
+
         // 计算总耗时
         entity.setCostTime(context.getCostTime().intValue());
-        // entity.setPhysicalCostTime(context.getPhysicalCostTime());
+        entity.setPhysicalCostTime((int) context.getPhysicalCostTime());
         
         return entity;
     }

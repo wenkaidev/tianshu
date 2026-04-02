@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 天枢JVM内存缓存
- * 存储完整的 LogicalApiConfig（包含嵌套的 RouteMappingConfig、StrategyConfig、PhysicalApiConfig）
+ * 存储完整的 LogicalApiConfig
  */
 @Slf4j
 @Component
