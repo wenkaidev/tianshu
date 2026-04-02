@@ -51,7 +51,7 @@ public class GroovySandboxUtil {
         //  禁用闭包创建 (防止黑客通过复杂的闭包绕过沙箱)
         secureASTCustomizer.setClosuresAllowed(false);
         // 禁用自定义方法定义 (脚本只能是一段纯粹的执行逻辑，不能自己声明 def xxx())
-//        secureASTCustomizer.setMethodDefinitionAllowed(false);
+        secureASTCustomizer.setMethodDefinitionAllowed(false);
 
         // 将安全策略注入编译器
         config.addCompilationCustomizers(secureASTCustomizer);

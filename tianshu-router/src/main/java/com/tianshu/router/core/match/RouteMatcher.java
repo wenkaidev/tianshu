@@ -75,7 +75,7 @@ public class RouteMatcher {
         env.put("method", context.getRequestMethod());
         env.put("path", context.getRequestPath());
 
-        // 3. 🔥 进阶优化：将 String 报文解析为 Map，脚本可直接拿 body.amount
+        // 3. 🔥 进阶优化：将 String 报文解析为 Map，脚本可直接拿 data.amount
         String platformReqBody = context.getPlatformReqBody();
         Map<String, Object> bodyMap = new HashMap<>();
 
@@ -91,8 +91,8 @@ public class RouteMatcher {
             }
         }
 
-        // 把解析好的 Map 放入环境变量，变量名叫 body
-        env.put("body", bodyMap);
+        // 把解析好的 Map 放入环境变量，变量名叫 data
+        env.put("data", bodyMap);
 
         // 保留原来的 bodyStr 供需要字符串的场景使用
         env.put("bodyStr", platformReqBody);

@@ -91,6 +91,21 @@ public class TianShuRedisManager {
         return ttl > 0 ? ttl / 1000 : -1; // 转换为秒
     }
     
+    /**
+     * 原子性设置值（SETNX 命令）
+     * 仅当键不存在时设置成功，用于实现分布式锁和幂等性校验
+     * @param key 键
+     * @param value 值
+     * @param ttlSeconds 过期时间（秒）
+     * @return 是否设置成功（true=第一次请求，false=重复请求）
+     */
+    public <T> boolean trySetNx(String key, T value, long ttlSeconds) {
+        RBucket<T> bucket = redissonClient.getBucket(key);
+        boolean success = bucket.trySet(value, ttlSeconds, TimeUnit.SECONDS);
+        log.debug("[Redis] SETNX key={} ttl={}s result={}", key, ttlSeconds, success);
+        return success;
+    }
+    
     // ==================== Hash 操作 ====================
     
     /**

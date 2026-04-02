@@ -28,7 +28,7 @@ public class LogicalRouteMatchFilter implements TianShuFilter {
 
     @Override
     public int getOrder() {
-        return 20;
+        return 10;
     }
     
     @Override
@@ -51,7 +51,7 @@ public class LogicalRouteMatchFilter implements TianShuFilter {
             return; // 中断责任链
         }
 
-        // 3. 巅峰性能：仅仅是指针赋值！零 GC 负担！
+        // 3. 巅峰性能：仅仅是指针赋值！零 GC负担！
         context.setLogicalApiConfig(logicalApi);
         context.setRouteMappingConfig(matchedRoute);
         context.setPhysicalApiConfig(matchedRoute.getPhysicalApi());
