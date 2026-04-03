@@ -47,7 +47,7 @@ public class LogicalRouteMatchFilter implements TianShuFilter {
         } catch (Exception e) {
             // 匹配失败，记录日志并返回
             log.warn("[Logical Route Match Filter] 逻辑接口匹配失败, 逻辑接口: {}, 错误信息: {}", apiCode, e.getMessage());
-            context.markError(TianShuStatusEnum.ROUTE_MISS.getCode(),TianShuStatusEnum.ROUTE_MISS.getDescription());
+            context.markError(TianShuStatusEnum.ROUTE_MISS.getCode(),TianShuStatusEnum.ROUTE_MISS.getDesc());
             return; // 中断责任链
         }
 
