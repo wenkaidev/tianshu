@@ -8,6 +8,7 @@ import com.tianshu.router.core.chain.TianShuFilterChain;
 import com.tianshu.router.core.context.ContextAwareSupplier;
 import com.tianshu.router.core.context.TianShuContext;
 import com.tianshu.router.core.context.TianShuContextHolder;
+import com.tianshu.router.core.metrics.RedisMetricsReporter;
 import com.tianshu.router.logging.AsyncLogProcessor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +34,9 @@ public class TianShuEngine {
 
     @Autowired
     private AsyncLogProcessor asyncLogProcessor;
+
+    @Autowired
+    private RedisMetricsReporter redisMetricsReporter;
 
     /**
      * 网关核心调度入口
@@ -74,6 +78,9 @@ public class TianShuEngine {
                 log.error("[TianShu Engine] CompletableFuture 发生底层调度异常", exception);
                 ctx.markError(TianShuStatusEnum.ERROR.getCode(),"Async Dispatch Error");
             }
+
+            // 将 finalContext 和 总耗时 喂给打点器
+            redisMetricsReporter.report(ctx, ctx.getCostTime());
 
             // 2. 将最终的上下文数据组装成日志实体
             TransactionLog logEntity = buildLogEntity(ctx);

@@ -72,7 +72,7 @@ public class TianShuEntryController {
         // 3. 核心转换：将引擎返回的 Context，转换为 Result 对象，然后直接 return！
         return engineFuture.thenApply(finalContext -> {
             
-            // a. 构建响应报文（临时实现，后续由 ResponseRenderFilter 填充真实数据）
+            // a. 构建响应报文
             Object responseBody = finalContext.getPlatformRespBody();
             
             // b. 根据网关的执行状态，决定 HTTP 状态码
