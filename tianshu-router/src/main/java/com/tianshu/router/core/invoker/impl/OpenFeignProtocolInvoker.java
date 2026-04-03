@@ -1,30 +1,37 @@
 package com.tianshu.router.core.invoker.impl;
 
+import com.alibaba.nacos.api.naming.pojo.Instance;
 import com.tianshu.common.enums.ProtocolTypeEnum;
 import com.tianshu.common.model.PhysicalApiConfig;
 import com.tianshu.router.core.context.TianShuContext;
+import com.tianshu.router.core.discovery.DynamicNacosManager;
 import com.tianshu.router.core.invoker.AbstractProtocolInvoker;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.loadbalancer.LoadBalancerClient;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 /**
- * 🌟 天枢网关 - 微服务发现协议执行器 (替代动态 OpenFeign 的最佳实践)
- * 核心特性：结合 Nacos/Eureka 进行服务发现，利用 LoadBalancer 客户端侧负载均衡
+ * 🌟 天枢 - 终极微服务跨集群联邦执行器
  */
 @Slf4j
 @Component
 public class OpenFeignProtocolInvoker extends AbstractProtocolInvoker {
 
+    // Spring Cloud 本地集群寻址
     private final LoadBalancerClient loadBalancerClient;
+    // 天枢自研：跨集群动态寻址引擎
+    private final DynamicNacosManager dynamicNacosManager;
+    // HTTP 外呼复用组件
     private final HttpProtocolInvoker httpProtocolInvoker;
 
-    // 注入 Spring Cloud 的负载均衡器和我们写好的 HTTP 执行器
     public OpenFeignProtocolInvoker(LoadBalancerClient loadBalancerClient,
-                                           HttpProtocolInvoker httpProtocolInvoker) {
+                                    DynamicNacosManager dynamicNacosManager,
+                                    HttpProtocolInvoker httpProtocolInvoker) {
         this.loadBalancerClient = loadBalancerClient;
+        this.dynamicNacosManager = dynamicNacosManager;
         this.httpProtocolInvoker = httpProtocolInvoker;
     }
 
@@ -35,53 +42,72 @@ public class OpenFeignProtocolInvoker extends AbstractProtocolInvoker {
 
     @Override
     public String formatTargetInfo(PhysicalApiConfig physicalApi) {
-        return "Service [" + physicalApi.getServiceName() + "] Path [" + physicalApi.getServicePath() + "]";
+        if (StringUtils.hasText(physicalApi.getRegistryUrl())) {
+            return "Remote Nacos [" + physicalApi.getRegistryUrl() + "] Service [" + physicalApi.getServiceName() + "]";
+        }
+        return "Local Cluster Service [" + physicalApi.getServiceName() + "]";
     }
 
     @Override
     protected String doInvoke(TianShuContext context, PhysicalApiConfig physicalApi, String reqBody, int timeout) throws Exception {
 
         String serviceName = physicalApi.getServiceName();
-        String servicePath = physicalApi.getServicePath();
-
         if (!StringUtils.hasText(serviceName)) {
-            throw new IllegalArgumentException("协议为微服务调用，但未配置 service_name");
+            throw new IllegalArgumentException("未配置 service_name");
+        }
+
+        String targetIp;
+        int targetPort;
+        String registryUrl = physicalApi.getRegistryUrl();
+
+        // ==========================================
+        // 核心分流：本地集群 VS 跨集群联邦寻址
+        // ==========================================
+        if (StringUtils.hasText(registryUrl)) {
+
+            // 🚀 分支 A：用户在页面配置了独立的 Nacos！使用天枢原生动态管理器！
+            log.debug("[Service Discovery] 触发跨集群隔离寻址: {}", registryUrl);
+            Instance nativeInstance = dynamicNacosManager.getHealthyInstance(
+                    registryUrl,
+                    physicalApi.getNacosNamespace(),
+                    physicalApi.getNacosGroup(),
+                    serviceName
+            );
+
+            if (nativeInstance == null) {
+                throw new RuntimeException("独立注册中心无可用服务实例: " + serviceName);
+            }
+            targetIp = nativeInstance.getIp();
+            targetPort = nativeInstance.getPort();
+
+        } else {
+
+            // 🚀 分支 B：传统模式，复用网关自身所在的 Nacos 环境
+            log.debug("[Service Discovery] 触发本地同集群寻址");
+            ServiceInstance springInstance = loadBalancerClient.choose(serviceName);
+
+            if (springInstance == null) {
+                throw new RuntimeException("本地注册中心找不到在线服务: " + serviceName);
+            }
+            targetIp = springInstance.getHost();
+            targetPort = springInstance.getPort();
         }
 
         // ==========================================
-        // 🌟 核心动作 1：去注册中心 (Nacos) 动态寻址并负载均衡
+        // 组装物理 URL 并复用 Http 执行器
         // ==========================================
-        // 这行代码底层会执行轮询 (RoundRobin) 或权重路由，挑出一台健康的机器
-        ServiceInstance instance = loadBalancerClient.choose(serviceName);
+        String actualPhysicalUrl = String.format("http://%s:%s%s", targetIp, targetPort, physicalApi.getServicePath());
 
-        if (instance == null) {
-            log.error("[Service Discovery] 寻址失败! 注册中心找不到在线服务: {}", serviceName);
-            // 抛出异常，外层的 ProtocolRouteFilter 会捕获并返回 502 Bad Gateway
-            throw new RuntimeException("服务离线或未注册: " + serviceName);
-        }
+        log.info("[Service Discovery] 最终路由物理目标: {}", actualPhysicalUrl);
 
-        // ==========================================
-        // 🌟 核心动作 2：组装真实的物理 URL
-        // ==========================================
-        // 例如组装出：http://192.168.1.100:8081/api/v1/users
-        String actualPhysicalUrl = String.format("http://%s:%s%s",
-                instance.getHost(), instance.getPort(), servicePath);
-
-        log.debug("[Service Discovery] 动态寻址成功! {} -> {}", serviceName, actualPhysicalUrl);
-
-        // ==========================================
-        // 🌟 核心动作 3：巧妙的“移花接木”
-        // ==========================================
-        // 为了复用 HttpProtocolInvoker，我们临时克隆一个配置，把真实 URL 塞进去
+        // 克隆配置，移花接木
         PhysicalApiConfig tempConfig = new PhysicalApiConfig();
-        // ... (省略其他属性的 copy，实际可用 BeanUtils)
-        tempConfig.setPhysicalUrl(actualPhysicalUrl);
-        tempConfig.setTimeout(physicalApi.getTimeout());
 
-        // 强行把 context 里的配置替换为带有真实 URL 的配置
+        BeanUtils.copyProperties(physicalApi, tempConfig);
+        tempConfig.setRequestUrl(actualPhysicalUrl);
+
         context.setPhysicalApiConfig(tempConfig);
 
-        // 💥 直接调用现成的 HTTP 执行器发起真实的 OkHttp 请求！绝对的 DRY (Don't Repeat Yourself) 原则！
         return httpProtocolInvoker.doInvoke(context, tempConfig, reqBody, timeout);
     }
 }

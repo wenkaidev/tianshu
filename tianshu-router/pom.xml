@@ -37,6 +37,27 @@
             <scope>provided</scope>
         </dependency>
         
+        <!-- Nacos Client (服务发现) -->
+        <dependency>
+            <groupId>com.alibaba.nacos</groupId>
+            <artifactId>nacos-client</artifactId>
+            <version>2.3.0</version>
+        </dependency>
+        
+        <!-- Spring Cloud Commons (LoadBalancerClient, ServiceInstance) -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-commons</artifactId>
+            <version>4.1.0</version>
+        </dependency>
+        
+        <!-- Spring Cloud LoadBalancer (负载均衡器实现) -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+            <version>4.1.0</version>
+        </dependency>
+        
         <!-- Redisson (Redis 客户端) -->
         <dependency>
             <groupId>org.redisson</groupId>

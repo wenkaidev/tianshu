@@ -171,6 +171,39 @@ public class PhysicalApiController {
         if (request.get("mockResponse") != null) {
             physicalApi.setMockResponse(request.get("mockResponse").toString());
         }
+        if (request.get("serviceName") != null) {
+            physicalApi.setServiceName(request.get("serviceName").toString());
+        }
+        if (request.get("servicePath") != null) {
+            physicalApi.setServicePath(request.get("servicePath").toString());
+        }
+        if (request.get("registryType") != null) {
+            physicalApi.setRegistryType(request.get("registryType").toString());
+        }
+        if (request.get("registryUrl") != null) {
+            physicalApi.setRegistryUrl(request.get("registryUrl").toString());
+        }
+        if (request.get("nacosNamespace") != null) {
+            physicalApi.setNacosNamespace(request.get("nacosNamespace").toString());
+        }
+        if (request.get("nacosGroup") != null) {
+            physicalApi.setNacosGroup(request.get("nacosGroup").toString());
+        }
+        if (request.get("dubboInterface") != null) {
+            physicalApi.setDubboInterface(request.get("dubboInterface").toString());
+        }
+        if (request.get("dubboMethod") != null) {
+            physicalApi.setDubboMethod(request.get("dubboMethod").toString());
+        }
+        if (request.get("dubboVersion") != null) {
+            physicalApi.setDubboVersion(request.get("dubboVersion").toString());
+        }
+        if (request.get("dubboGroup") != null) {
+            physicalApi.setDubboGroup(request.get("dubboGroup").toString());
+        }
+        if (request.get("dubboParamTypes") != null) {
+            physicalApi.setDubboParamTypes(request.get("dubboParamTypes").toString());
+        }
         
         return physicalApi;
     }

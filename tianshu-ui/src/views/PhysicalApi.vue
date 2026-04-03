@@ -37,6 +37,8 @@
                 <el-option label="HTTP" value="HTTP" />
                 <el-option label="TCP" value="TCP" />
                 <el-option label="CUSTOM" value="CUSTOM" />
+                <el-option label="OpenFeign" value="OPEN_FEIGN" />
+                <el-option label="DUBBO" value="DUBBO" />
               </el-select>
             </el-form-item>
             <el-form-item>
@@ -77,6 +79,8 @@
                 <span v-if="row.protocolType === 'HTTP'">{{ row.requestUrl }}</span>
                 <span v-else-if="row.protocolType === 'TCP'">{{ row.targetIp }}:{{ row.targetPort }}</span>
                 <span v-else-if="row.protocolType === 'CUSTOM'">{{ row.customClassName }}</span>
+                <span v-else-if="row.protocolType === 'OPEN_FEIGN'">{{ row.serviceName }}{{ row.servicePath }}</span>
+                <span v-else-if="row.protocolType === 'DUBBO'">{{ row.dubboInterface }}#{{ row.dubboMethod }}</span>
               </template>
             </el-table-column>
             <el-table-column prop="isMock" label="Mock 状态" width="100">
@@ -155,6 +159,8 @@
             <el-radio-button value="HTTP">HTTP</el-radio-button>
             <el-radio-button value="TCP">TCP</el-radio-button>
             <el-radio-button value="CUSTOM">CUSTOM</el-radio-button>
+            <el-radio-button value="OPEN_FEIGN">OpenFeign</el-radio-button>
+            <el-radio-button value="DUBBO">DUBBO</el-radio-button>
           </el-radio-group>
         </el-form-item>
 
@@ -269,16 +275,115 @@
         </template>
 
         <!-- 联动状态 C: CUSTOM 协议 -->
-        <el-form-item
-          v-if="formData.protocolType === 'CUSTOM'"
-          label="自定义类全限定名"
-          prop="customClassName"
-        >
-          <el-input
-            v-model="formData.customClassName"
-            placeholder="例如：com.tianshu.gateway.invoker.SpecialBankInvoker"
-          />
-        </el-form-item>
+        <template v-if="formData.protocolType === 'CUSTOM'">
+          <el-form-item label="自定义类全限定名" prop="customClassName">
+            <el-input
+              v-model="formData.customClassName"
+              placeholder="例如：com.tianshu.gateway.invoker.SpecialBankInvoker"
+            />
+          </el-form-item>
+        </template>
+
+        <!-- 联动状态 D: OpenFeign 协议 -->
+        <template v-if="formData.protocolType === 'OPEN_FEIGN'">
+          <el-form-item label="注册中心类型" prop="registryType">
+            <el-select v-model="formData.registryType" placeholder="请选择注册中心类型" style="width: 100%">
+              <el-option label="NACOS" value="NACOS" />
+              <el-option label="ZOOKEEPER" value="ZOOKEEPER" />
+              <el-option label="本地网关" value="LOCAL" />
+            </el-select>
+          </el-form-item>
+
+          <el-form-item label="注册中心地址" prop="registryUrl">
+            <el-input
+              v-model="formData.registryUrl"
+              placeholder="如：192.168.1.1:8848（跨集群寻址使用）"
+            />
+          </el-form-item>
+
+          <el-form-item label="Nacos 命名空间 ID" prop="nacosNamespace">
+            <el-input
+              v-model="formData.nacosNamespace"
+              placeholder="多租户隔离使用"
+            />
+          </el-form-item>
+
+          <el-form-item label="Nacos 服务分组" prop="nacosGroup">
+            <el-input
+              v-model="formData.nacosGroup"
+              placeholder="默认：DEFAULT_GROUP"
+            />
+          </el-form-item>
+
+          <el-form-item label="服务名" prop="serviceName">
+            <el-input
+              v-model="formData.serviceName"
+              placeholder="如：user-service"
+            />
+          </el-form-item>
+
+          <el-form-item label="服务路径" prop="servicePath">
+            <el-input
+              v-model="formData.servicePath"
+              placeholder="如：/api/v1/users"
+            />
+          </el-form-item>
+        </template>
+
+        <!-- 联动状态 E: DUBBO 协议 -->
+        <template v-if="formData.protocolType === 'DUBBO'">
+          <el-form-item label="注册中心类型" prop="registryType">
+            <el-select v-model="formData.registryType" placeholder="请选择注册中心类型" style="width: 100%">
+              <el-option label="NACOS" value="NACOS" />
+              <el-option label="ZOOKEEPER" value="ZOOKEEPER" />
+              <el-option label="本地网关" value="LOCAL" />
+            </el-select>
+          </el-form-item>
+
+          <el-form-item label="注册中心地址" prop="registryUrl">
+            <el-input
+              v-model="formData.registryUrl"
+              placeholder="如：192.168.1.1:8848（跨集群寻址使用）"
+            />
+          </el-form-item>
+
+          <el-form-item label="Dubbo 接口全限定名" prop="dubboInterface">
+            <el-input
+              v-model="formData.dubboInterface"
+              placeholder="如：com.tianshu.UserService"
+            />
+          </el-form-item>
+
+          <el-form-item label="Dubbo 方法名" prop="dubboMethod">
+            <el-input
+              v-model="formData.dubboMethod"
+              placeholder="如：getUserInfo"
+            />
+          </el-form-item>
+
+          <el-form-item label="Dubbo 服务版本" prop="dubboVersion">
+            <el-input
+              v-model="formData.dubboVersion"
+              placeholder="如：1.0.0"
+            />
+          </el-form-item>
+
+          <el-form-item label="Dubbo 服务分组" prop="dubboGroup">
+            <el-input
+              v-model="formData.dubboGroup"
+              placeholder="请输入 Dubbo 服务分组"
+            />
+          </el-form-item>
+
+          <el-form-item label="Dubbo 方法参数类型全集" prop="dubboParamTypes">
+            <el-input
+              v-model="formData.dubboParamTypes"
+              type="textarea"
+              :rows="3"
+              placeholder="逗号分隔，如：java.lang.String,java.lang.Integer"
+            />
+          </el-form-item>
+        </template>
 
         <!-- 区块 3: 报文组装模板 -->
         <el-divider content-position="left">报文组装模板</el-divider>
@@ -394,7 +499,19 @@ const formData = reactive({
   readTimeoutMs: 5000,
   requestTemplate: '',
   isMock: 0,
-  mockResponse: ''
+  mockResponse: '',
+  // OpenFeign 和 DUBBO 相关字段
+  serviceName: '',
+  servicePath: '',
+  registryType: '',
+  registryUrl: '',
+  nacosNamespace: '',
+  nacosGroup: '',
+  dubboInterface: '',
+  dubboMethod: '',
+  dubboVersion: '',
+  dubboGroup: '',
+  dubboParamTypes: ''
 })
 
 // 表单验证规则
@@ -435,7 +552,9 @@ const getProtocolTagType = (protocol) => {
   const types = {
     HTTP: 'success',      // 蓝色
     TCP: 'warning',       // 橙色
-    CUSTOM: 'info'        // 灰色
+    CUSTOM: 'info',       // 灰色
+    OPEN_FEIGN: 'primary', // 蓝色
+    DUBBO: 'danger'       // 红色
   }
   return types[protocol] || 'info'
 }
@@ -589,7 +708,18 @@ const handleAdd = () => {
     readTimeoutMs: 5000,
     requestTemplate: '',
     isMock: 0,
-    mockResponse: ''
+    mockResponse: '',
+    serviceName: '',
+    servicePath: '',
+    registryType: '',
+    registryUrl: '',
+    nacosNamespace: '',
+    nacosGroup: '',
+    dubboInterface: '',
+    dubboMethod: '',
+    dubboVersion: '',
+    dubboGroup: '',
+    dubboParamTypes: ''
   })
   dialogVisible.value = true
 }
@@ -617,6 +747,18 @@ const handleEdit = (row) => {
   formData.requestTemplate = row.requestTemplate || ''
   formData.isMock = row.isMock || 0
   formData.mockResponse = row.mockResponse || ''
+  // OpenFeign 和 DUBBO 字段
+  formData.serviceName = row.protocolType === 'OPEN_FEIGN' ? (row.serviceName || '') : ''
+  formData.servicePath = row.protocolType === 'OPEN_FEIGN' ? (row.servicePath || '') : ''
+  formData.registryType = row.registryType || ''
+  formData.registryUrl = row.registryUrl || ''
+  formData.nacosNamespace = row.nacosNamespace || ''
+  formData.nacosGroup = row.nacosGroup || ''
+  formData.dubboInterface = row.protocolType === 'DUBBO' ? (row.dubboInterface || '') : ''
+  formData.dubboMethod = row.protocolType === 'DUBBO' ? (row.dubboMethod || '') : ''
+  formData.dubboVersion = row.protocolType === 'DUBBO' ? (row.dubboVersion || '') : ''
+  formData.dubboGroup = row.protocolType === 'DUBBO' ? (row.dubboGroup || '') : ''
+  formData.dubboParamTypes = row.protocolType === 'DUBBO' ? (row.dubboParamTypes || '') : ''
   
   dialogVisible.value = true
 }
@@ -664,6 +806,30 @@ const handleProtocolChange = (value) => {
   if (value !== 'CUSTOM') {
     formData.customClassName = ''
   }
+  if (value !== 'OPEN_FEIGN') {
+    formData.serviceName = ''
+    formData.servicePath = ''
+    formData.registryType = ''
+    formData.registryUrl = ''
+    formData.nacosNamespace = ''
+    formData.nacosGroup = ''
+  }
+  if (value !== 'DUBBO') {
+    formData.dubboInterface = ''
+    formData.dubboMethod = ''
+    formData.dubboVersion = ''
+    formData.dubboGroup = ''
+    formData.dubboParamTypes = ''
+    // 如果是从 OPEN_FEIGN 切换到 DUBBO，保留注册中心信息
+    if (value === 'OPEN_FEIGN') {
+      // 不需要清空
+    } else {
+      formData.registryType = ''
+      formData.registryUrl = ''
+      formData.nacosNamespace = ''
+      formData.nacosGroup = ''
+    }
+  }
 }
 
 // 提交表单
@@ -694,7 +860,19 @@ const handleSubmit = async () => {
           customClassName: formData.customClassName,
           requestTemplate: formData.requestTemplate,
           isMock: formData.isMock,
-          mockResponse: formData.mockResponse
+          mockResponse: formData.mockResponse,
+          // OpenFeign 和 DUBBO 相关字段
+          serviceName: formData.serviceName,
+          servicePath: formData.servicePath,
+          registryType: formData.registryType,
+          registryUrl: formData.registryUrl,
+          nacosNamespace: formData.nacosNamespace,
+          nacosGroup: formData.nacosGroup,
+          dubboInterface: formData.dubboInterface,
+          dubboMethod: formData.dubboMethod,
+          dubboVersion: formData.dubboVersion,
+          dubboGroup: formData.dubboGroup,
+          dubboParamTypes: formData.dubboParamTypes
         }
         
         // 调用后端 API
