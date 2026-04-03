@@ -2,6 +2,7 @@ package com.tianshu.admin.controller;
 
 import com.tianshu.admin.model.DashboardResponse;
 import com.tianshu.admin.service.DashboardService;
+import com.tianshu.common.result.Result;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -25,11 +26,11 @@ public class DashboardController {
      * @param minutes 时间跨度，默认查最近 30 分钟
      */
     @GetMapping("/realtime")
-    public DashboardResponse getRealtimeDashboard(@RequestParam(defaultValue = "30") int minutes) {
+    public Result<DashboardResponse> getRealtimeDashboard(@RequestParam(defaultValue = "30") int minutes) {
         // 防止恶意传入极大的分钟数把 Redis 内存拉爆
         if (minutes <= 0 || minutes > 1440) {
             minutes = 30;
         }
-        return dashboardService.getDashboardData(minutes);
+        return Result.success(dashboardService.getDashboardData(minutes));
     }
 }

@@ -15,11 +15,9 @@
             <div class="filter-item">
               <span class="filter-label">时间粒度：</span>
               <el-radio-group v-model="timeRangeType" size="small" @change="handleTimeRangeChange">
-                <el-radio-button label="5m">最近 5 分钟</el-radio-button>
-                <el-radio-button label="1h">最近 1 小时</el-radio-button>
-                <el-radio-button label="today">今日</el-radio-button>
-                <el-radio-button label="7d">近 7 天</el-radio-button>
-                <el-radio-button label="custom">自定义</el-radio-button>
+                <el-radio-button value="5m">最近 5 分钟</el-radio-button>
+                <el-radio-button value="30m">最近 30 分钟</el-radio-button>
+                <el-radio-button value="1h">最近 1 小时</el-radio-button>
               </el-radio-group>
             </div>
 
@@ -49,10 +47,7 @@
               </div>
               <div class="kpi-value">{{ kpiMetrics.qps.toLocaleString() }}</div>
               <div class="kpi-subtitle">
-                <span :class="{'trend-up': kpiMetrics.qpsTrend > 0, 'trend-down': kpiMetrics.qpsTrend < 0}">
-                  {{ kpiMetrics.qpsTrend > 0 ? '↑' : '↓' }} {{ Math.abs(kpiMetrics.qpsTrend) }}%
-                </span>
-                <span>对比昨日同时段</span>
+                <span>最大 QPS: {{ kpiMetrics.maxQps.toLocaleString() }}</span>
               </div>
             </el-card>
           </el-col>
@@ -76,11 +71,11 @@
             <el-card shadow="hover" class="kpi-card">
               <div class="kpi-header">
                 <el-icon class="kpi-icon"><timer /></el-icon>
-                <span class="kpi-title">核心延迟水位 (P99)</span>
+                <span class="kpi-title">平均响应耗时</span>
               </div>
-              <div class="kpi-value">{{ kpiMetrics.latencyP99 }} ms</div>
+              <div class="kpi-value">{{ kpiMetrics.avgCost }} ms</div>
               <div class="kpi-subtitle">
-                <span>网关净耗时：{{ kpiMetrics.avgLatency }} ms</span>
+                <span>网关净耗时</span>
               </div>
             </el-card>
           </el-col>
@@ -91,9 +86,9 @@
                 <el-icon class="kpi-icon"><lock /></el-icon>
                 <span class="kpi-title">拦截与阻断数</span>
               </div>
-              <div class="kpi-value">{{ kpiMetrics.blockedCount }}</div>
+              <div class="kpi-value">{{ kpiMetrics.blockedCount.toLocaleString() }}</div>
               <div class="kpi-subtitle">
-                <span>Mock 请求：{{ kpiMetrics.mockCount }}</span>
+                <span>累计阻断请求</span>
               </div>
             </el-card>
           </el-col>
@@ -128,108 +123,43 @@
 
         <!-- 区域四：网关"红黑榜" (Top N Leaderboards) -->
         <el-row :gutter="20" class="leaderboard-row">
-          <el-col :span="6">
+          <el-col :span="12">
             <el-card shadow="never" class="leaderboard-card">
               <template #header>
                 <div class="card-header">
                   <el-icon><medal /></el-icon>
-                  <span class="chart-title">流量霸主榜 TOP10</span>
+                  <span class="chart-title">流量霸主榜 TOP5</span>
                 </div>
               </template>
               <el-table :data="volumeRanking" size="small" :show-header="true" height="400">
                 <el-table-column type="index" label="排名" width="50" align="center" />
-                <el-table-column prop="logicalCode" label="接口 CODE" min-width="150" />
-                <el-table-column prop="totalRequest" label="调用总数" width="100" align="right">
+                <el-table-column prop="apiCode" label="接口 CODE" min-width="200" />
+                <el-table-column prop="totalCount" label="调用总数" width="120" align="right">
                   <template #default="{ row }">
-                    <span style="font-weight: bold; color: #409EFF">{{ row.totalRequest.toLocaleString() }}</span>
+                    <span style="font-weight: bold; color: #409EFF">{{ row.totalCount?.toLocaleString() || 0 }}</span>
                   </template>
                 </el-table-column>
               </el-table>
             </el-card>
           </el-col>
 
-          <el-col :span="6">
+          <el-col :span="12">
             <el-card shadow="never" class="leaderboard-card">
               <template #header>
                 <div class="card-header">
                   <el-icon><Aim /></el-icon>
-                  <span class="chart-title">龟速接口榜 TOP10</span>
+                  <span class="chart-title">龟速接口榜 TOP5</span>
                 </div>
               </template>
               <el-table :data="slowestRanking" size="small" :show-header="true" height="400">
                 <el-table-column type="index" label="排名" width="50" align="center" />
-                <el-table-column prop="logicalCode" label="接口 CODE" min-width="150" />
-                <el-table-column prop="avgLatency" label="平均耗时 (ms)" width="100" align="right">
+                <el-table-column prop="apiCode" label="接口 CODE" min-width="200" />
+                <el-table-column prop="avgCost" label="平均耗时 (ms)" width="120" align="right">
                   <template #default="{ row }">
-                    <span style="font-weight: bold; color: #F56C6C">{{ row.avgLatency?.toFixed(0) || 0 }}</span>
+                    <span style="font-weight: bold; color: #F56C6C">{{ row.avgCost?.toLocaleString() || 0 }}</span>
                   </template>
                 </el-table-column>
               </el-table>
-            </el-card>
-          </el-col>
-
-          <el-col :span="6">
-            <el-card shadow="never" class="leaderboard-card">
-              <template #header>
-                <div class="card-header">
-                  <el-icon><warning-filled /></el-icon>
-                  <span class="chart-title">异常重灾区 TOP10</span>
-                </div>
-              </template>
-              <el-table :data="errorRanking" size="small" :show-header="true" height="400">
-                <el-table-column type="index" label="排名" width="50" align="center" />
-                <el-table-column prop="logicalCode" label="接口 CODE" min-width="150" />
-                <el-table-column prop="errorRequest" label="错误次数" width="100" align="right">
-                  <template #default="{ row }">
-                    <span style="font-weight: bold; color: #F56C6C">{{ row.errorRequest.toLocaleString() }}</span>
-                  </template>
-                </el-table-column>
-              </el-table>
-            </el-card>
-          </el-col>
-
-          <el-col :span="6">
-            <el-card shadow="never" class="leaderboard-card">
-              <template #header>
-                <div class="card-header">
-                  <el-icon><circle-close /></el-icon>
-                  <span class="chart-title">限流封杀榜 TOP10</span>
-                </div>
-              </template>
-              <el-table :data="blockedRanking" size="small" :show-header="true" height="400">
-                <el-table-column type="index" label="排名" width="50" align="center" />
-                <el-table-column prop="logicalCode" label="接口/IP" min-width="150" />
-                <el-table-column prop="blockedRequest" label="拦截次数" width="100" align="right">
-                  <template #default="{ row }">
-                    <span style="font-weight: bold; color: #E6A23C">{{ row.blockedRequest.toLocaleString() }}</span>
-                  </template>
-                </el-table-column>
-              </el-table>
-            </el-card>
-          </el-col>
-        </el-row>
-
-        <!-- 区域五：生态分布透视 -->
-        <el-row :gutter="20" class="pie-chart-row">
-          <el-col :span="12">
-            <el-card shadow="never">
-              <template #header>
-                <div class="card-header">
-                  <span class="chart-title">网关状态码分布</span>
-                </div>
-              </template>
-              <div ref="statusPieChartRef" style="height: 300px;"></div>
-            </el-card>
-          </el-col>
-
-          <el-col :span="12">
-            <el-card shadow="never">
-              <template #header>
-                <div class="card-header">
-                  <span class="chart-title">下行协议分布</span>
-                </div>
-              </template>
-              <div ref="protocolPieChartRef" style="height: 300px;"></div>
             </el-card>
           </el-col>
         </el-row>
@@ -242,7 +172,7 @@
 import { ref, reactive, onMounted, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { 
-  DataLine, CircleCheck, Timer, Lock, Medal, Aim, WarningFilled, CircleClose 
+  DataLine, CircleCheck, Timer, Lock, Medal, Aim
 } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import axios from 'axios'
@@ -266,25 +196,23 @@ let refreshTimer = null
 // KPI 指标数据
 const kpiMetrics = reactive({
   qps: 0,
-  qpsTrend: 0,
+  maxQps: 0,
   successRate: 100,
-  latencyP99: 0,
-  avgLatency: 0,
-  blockedCount: 0,
-  mockCount: 0
+  avgCost: 0,
+  blockedCount: 0
 })
 
 // 排行榜数据
 const volumeRanking = ref([])
 const slowestRanking = ref([])
-const errorRanking = ref([])
-const blockedRanking = ref([])
 
 // ECharts 实例
 let trafficChart = null
 let latencyChart = null
-let statusPieChart = null
-let protocolPieChart = null
+
+// 图表 DOM 引用
+const trafficChartRef = ref(null)
+const latencyChartRef = ref(null)
 
 // 处理时间范围变化
 const handleTimeRangeChange = () => {
@@ -330,20 +258,13 @@ const stopAutoRefresh = () => {
 // 加载所有数据
 const loadAllData = async () => {
   loading.value = true
+  console.log('[Dashboard] 开始加载所有数据')
   
   try {
     await Promise.all([
-      loadKpiMetrics(),
-      loadVolumeRanking(),
-      loadSlowestRanking(),
-      loadErrorRanking(),
-      loadBlockedRanking(),
-      loadStatusDistribution()
+      loadRealtimeDashboard()
     ])
-    
-    // TODO: 加载时序趋势图数据
-    // loadTimeSeriesData()
-    
+    console.log('[Dashboard] 所有数据加载完成')
   } catch (error) {
     console.error('[Dashboard] 加载数据失败:', error)
     ElMessage.error('加载监控数据失败：' + error.message)
@@ -352,178 +273,252 @@ const loadAllData = async () => {
   }
 }
 
-// 加载 KPI 指标
-const loadKpiMetrics = async () => {
+// 加载实时大盘数据
+const loadRealtimeDashboard = async () => {
+  console.log('[Dashboard] 开始加载实时大盘数据，参数:', {
+    minutes: timeRangeType.value,
+    projectCode: currentProjectCode.value
+  })
+  
   try {
     const params = {
-      minutes: timeRangeType.value === '5m' ? 5 : timeRangeType.value === '1h' ? 60 : 1440
+      minutes: timeRangeType.value === '5m' ? 5 : timeRangeType.value === '30m' ? 30 : 60
     }
     if (currentProjectCode.value) {
       params.projectCode = currentProjectCode.value
     }
     
-    const response = await axios.get('/api/dashboard/kpi-metrics', { params })
+    console.log('[Dashboard] 发送请求:', '/api/dashboard/realtime', params)
+    const response = await axios.get('/api/dashboard/realtime', { params })
+    console.log('[Dashboard] 收到响应:', response.data)
     
     if (response.data.code === 200) {
       const data = response.data.data
-      kpiMetrics.qps = data.qps || 0
-      kpiMetrics.qpsTrend = data.qpsTrend || 0
-      kpiMetrics.successRate = data.successRate || 100
-      kpiMetrics.latencyP99 = data.latencyP99 || 0
-      kpiMetrics.avgLatency = data.avgLatency || 0
-      kpiMetrics.blockedCount = data.blockedCount || 0
-      kpiMetrics.mockCount = data.mockCount || 0
+      console.log('[Dashboard] 解析数据:', data)
+      
+      // 填充 KPI 指标
+      if (data.kpis) {
+        kpiMetrics.qps = data.kpis.qps || 0
+        kpiMetrics.maxQps = data.kpis.maxQps || 0
+        kpiMetrics.successRate = data.kpis.successRate || 100
+        kpiMetrics.avgCost = data.kpis.avgCost || 0
+        kpiMetrics.blockedCount = data.kpis.blockedCount || 0
+        console.log('[Dashboard] KPI 指标已更新:', kpiMetrics)
+      }
+      
+      // 填充时序趋势图数据
+      if (data.timeseries) {
+        console.log('[Dashboard] 有时序数据，准备渲染图表')
+        renderTrafficChart(data.timeseries)
+        renderLatencyChart(data.timeseries)
+      } else {
+        console.warn('[Dashboard] 无时序数据')
+      }
+      
+      // 填充排行榜数据
+      if (data.ranks) {
+        volumeRanking.value = data.ranks.topTraffic || []
+        slowestRanking.value = data.ranks.slowestApi || []
+        console.log('[Dashboard] 排行榜数据已更新')
+      }
+    } else {
+      console.error('[Dashboard] 响应码错误:', response.data.code)
     }
   } catch (error) {
-    console.error('[Dashboard] 加载 KPI 指标失败:', error)
+    console.error('[Dashboard] 加载实时大盘数据失败:', error)
   }
 }
 
-// 加载流量霸主榜
-const loadVolumeRanking = async () => {
+// 渲染流量趋势图
+const renderTrafficChart = (timeseriesData) => {
   try {
-    const params = { rankingType: 'volume', limit: 10 }
-    if (currentProjectCode.value) {
-      params.projectCode = currentProjectCode.value
-    }
-    
-    const response = await axios.get('/api/dashboard/topn', { params })
-    
-    if (response.data.code === 200) {
-      volumeRanking.value = response.data.data || []
-    }
-  } catch (error) {
-    console.error('[Dashboard] 加载流量榜失败:', error)
-  }
-}
-
-// 加载龟速接口榜
-const loadSlowestRanking = async () => {
-  try {
-    const params = { rankingType: 'slowest', limit: 10 }
-    if (currentProjectCode.value) {
-      params.projectCode = currentProjectCode.value
-    }
-    
-    const response = await axios.get('/api/dashboard/topn', { params })
-    
-    if (response.data.code === 200) {
-      // 将 latencyP95 字段映射为 avgLatency（后端临时用 P95 存储平均耗时）
-      slowestRanking.value = (response.data.data || []).map(item => ({
-        ...item,
-        avgLatency: item.latencyP95
-      }))
-    }
-  } catch (error) {
-    console.error('[Dashboard] 加载龟速榜失败:', error)
-  }
-}
-
-// 加载异常重灾区
-const loadErrorRanking = async () => {
-  try {
-    const params = { rankingType: 'errors', limit: 10 }
-    if (currentProjectCode.value) {
-      params.projectCode = currentProjectCode.value
-    }
-    
-    const response = await axios.get('/api/dashboard/topn', { params })
-    
-    if (response.data.code === 200) {
-      errorRanking.value = response.data.data || []
-    }
-  } catch (error) {
-    console.error('[Dashboard] 加载异常榜失败:', error)
-  }
-}
-
-// 加载限流封杀榜
-const loadBlockedRanking = async () => {
-  try {
-    const params = { rankingType: 'blocked', limit: 10 }
-    if (currentProjectCode.value) {
-      params.projectCode = currentProjectCode.value
-    }
-    
-    const response = await axios.get('/api/dashboard/topn', { params })
-    
-    if (response.data.code === 200) {
-      blockedRanking.value = response.data.data || []
-    }
-  } catch (error) {
-    console.error('[Dashboard] 加载封杀榜失败:', error)
-  }
-}
-
-// 加载状态码分布
-const loadStatusDistribution = async () => {
-  try {
-    const params = { minutes: 60 }
-    if (currentProjectCode.value) {
-      params.projectCode = currentProjectCode.value
-    }
-    
-    const response = await axios.get('/api/dashboard/status-distribution', { params })
-    
-    if (response.data.code === 200) {
-      renderStatusPieChart(response.data.data || [])
-    }
-  } catch (error) {
-    console.error('[Dashboard] 加载状态分布失败:', error)
-  }
-}
-
-// 渲染状态码饼图
-const renderStatusPieChart = (data) => {
-  try {
-    const chartDom = document.querySelector('.status-pie-chart')
+    console.log('[Dashboard] 开始渲染流量趋势图，数据:', timeseriesData)
+    const chartDom = trafficChartRef.value
     if (!chartDom) {
-      console.warn('[Dashboard] 状态分布图表 DOM 不存在，跳过渲染')
+      console.warn('[Dashboard] 流量趋势图表 DOM 不存在，跳过渲染')
       return
     }
     
-    if (!statusPieChart) {
-      statusPieChart = echarts.init(chartDom)
+    console.log('[Dashboard] 获取到图表 DOM:', chartDom)
+    
+    // 兼容处理：后端可能返回 xaxisData 或 xAxisData
+    const xAxisData = timeseriesData.xAxisData || timeseriesData.xaxisData || []
+    const totalData = timeseriesData.totalData || []
+    const errorData = timeseriesData.errorData || []
+    
+    if (!trafficChart) {
+      trafficChart = echarts.init(chartDom)
+      console.log('[Dashboard] 初始化 ECharts 实例')
+    }
+    
+    // 检查数据是否为空
+    if (xAxisData.length === 0) {
+      console.warn('[Dashboard] X 轴数据为空')
+    }
+    if (totalData.length === 0) {
+      console.warn('[Dashboard] 总请求数据为空')
     }
     
     const option = {
       tooltip: {
-        trigger: 'item',
-        formatter: '{b}: {c} ({d}%)'
+        trigger: 'axis',
+        axisPointer: {
+          type: 'cross'
+        }
       },
       legend: {
-        orient: 'vertical',
-        left: 'left'
+        data: ['总请求数', '错误请求数']
+      },
+      grid: {
+        left: '3%',
+        right: '4%',
+        bottom: '3%',
+        containLabel: true
+      },
+      xAxis: {
+        type: 'category',
+        data: xAxisData,
+        boundaryGap: false
+      },
+      yAxis: {
+        type: 'value',
+        scale: true
       },
       series: [
         {
-          name: '状态码',
-          type: 'pie',
-          radius: '60%',
-          data: data,
-          emphasis: {
-            itemStyle: {
-              shadowBlur: 10,
-              shadowOffsetX: 0,
-              shadowColor: 'rgba(0, 0, 0, 0.5)'
-            }
+          name: '总请求数',
+          type: 'line',
+          smooth: true,
+          data: totalData,
+          itemStyle: {
+            color: '#409EFF'
+          },
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              {
+                offset: 0,
+                color: 'rgba(64, 158, 255, 0.5)'
+              },
+              {
+                offset: 1,
+                color: 'rgba(64, 158, 255, 0.05)'
+              }
+            ])
+          }
+        },
+        {
+          name: '错误请求数',
+          type: 'line',
+          smooth: true,
+          data: errorData,
+          itemStyle: {
+            color: '#F56C6C'
+          },
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              {
+                offset: 0,
+                color: 'rgba(245, 108, 108, 0.5)'
+              },
+              {
+                offset: 1,
+                color: 'rgba(245, 108, 108, 0.05)'
+              }
+            ])
           }
         }
       ]
     }
     
-    statusPieChart.setOption(option)
+    console.log('[Dashboard] 设置图表配置:', option)
+    trafficChart.setOption(option)
+    console.log('[Dashboard] 流量趋势图渲染完成')
   } catch (error) {
-    console.error('[Dashboard] 渲染状态分布图表失败:', error)
+    console.error('[Dashboard] 渲染流量趋势图表失败:', error)
+  }
+}
+
+// 渲染延迟趋势图
+const renderLatencyChart = (timeseriesData) => {
+  try {
+    console.log('[Dashboard] 开始渲染延迟趋势图，数据:', timeseriesData)
+    const chartDom = latencyChartRef.value
+    if (!chartDom) {
+      console.warn('[Dashboard] 延迟趋势图表 DOM 不存在，跳过渲染')
+      return
+    }
+    
+    console.log('[Dashboard] 获取到图表 DOM:', chartDom)
+    
+    // 兼容处理：后端可能返回 xaxisData 或 xAxisData
+    const xAxisData = timeseriesData.xAxisData || timeseriesData.xaxisData || []
+    const avgCostData = timeseriesData.avgCostData || []
+    
+    if (!latencyChart) {
+      latencyChart = echarts.init(chartDom)
+      console.log('[Dashboard] 初始化 ECharts 实例')
+    }
+    
+    // 检查数据是否为空
+    if (avgCostData.length === 0) {
+      console.warn('[Dashboard] 平均耗时数据为空')
+    }
+    
+    const option = {
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: {
+          type: 'cross'
+        }
+      },
+      grid: {
+        left: '3%',
+        right: '4%',
+        bottom: '3%',
+        containLabel: true
+      },
+      xAxis: {
+        type: 'category',
+        data: xAxisData,
+        boundaryGap: false
+      },
+      yAxis: {
+        type: 'value',
+        name: '耗时 (ms)',
+        scale: true
+      },
+      series: [
+        {
+          name: '平均耗时',
+          type: 'line',
+          smooth: true,
+          data: avgCostData,
+          itemStyle: {
+            color: '#E6A23C'
+          },
+          lineStyle: {
+            width: 3
+          }
+        }
+      ]
+    }
+    
+    console.log('[Dashboard] 设置图表配置:', option)
+    latencyChart.setOption(option)
+    console.log('[Dashboard] 延迟趋势图渲染完成')
+  } catch (error) {
+    console.error('[Dashboard] 渲染延迟趋势图表失败:', error)
   }
 }
 
 // 初始化项目列表
 const loadProjects = async () => {
   try {
-    const response = await axios.get('/api/dashboard/projects')
+    const response = await axios.get('/api/project/list')
     if (response.data.code === 200) {
-      projectList.value = response.data.data || []
+      // 从返回的项目列表中提取项目编码
+      const projects = response.data.data || []
+      projectList.value = projects.map(p => p.projectCode).filter(code => code)
     }
   } catch (error) {
     console.error('[Dashboard] 加载项目列表失败:', error)
@@ -559,8 +554,6 @@ onUnmounted(() => {
   
   if (trafficChart) trafficChart.dispose()
   if (latencyChart) latencyChart.dispose()
-  if (statusPieChart) statusPieChart.dispose()
-  if (protocolPieChart) protocolPieChart.dispose()
 })
 </script>
 
@@ -671,16 +664,6 @@ onUnmounted(() => {
   color: #909399;
 }
 
-.trend-up {
-  color: #F56C6C;
-  font-weight: bold;
-}
-
-.trend-down {
-  color: #67C23A;
-  font-weight: bold;
-}
-
 /* 图表卡片样式 */
 .chart-row {
   margin-bottom: 15px;
@@ -711,11 +694,6 @@ onUnmounted(() => {
 .leaderboard-card .card-header .el-icon {
   font-size: 18px;
   color: #E6A23C;
-}
-
-/* 饼图行样式 */
-.pie-chart-row {
-  margin-bottom: 15px;
 }
 
 /* 深度选择器：ECharts 容器 */
