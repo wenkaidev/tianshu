@@ -28,7 +28,9 @@ import {
   Connection, 
   Setting, 
   Menu, 
-  Document 
+  Document,
+  Monitor,
+  DataAnalysis
 } from '@element-plus/icons-vue'
 
 const router = useRouter()
@@ -36,6 +38,7 @@ const route = useRoute()
 
 // 定义菜单项
 const menuItems = [
+  { index: 'dashboard', label: '实时监控大盘', icon: DataAnalysis },
   { index: 'physical-api', label: '物理接口', icon: Connection },
   { index: 'strategy-engine', label: '策略引擎', icon: Setting },
   { index: 'interface-orchestration', label: '接口编排', icon: Menu },
@@ -46,6 +49,7 @@ const menuItems = [
 const activeMenu = computed(() => {
   // 根据当前路由路径匹配菜单项
   const pathMap = {
+    '/dashboard': 'dashboard',
     '/physical-api': 'physical-api',
     '/strategy-engine': 'strategy-engine',
     '/interface-orchestration': 'interface-orchestration',
@@ -57,6 +61,7 @@ const activeMenu = computed(() => {
 // 菜单点击处理
 const handleMenuClick = (index) => {
   const routeMap = {
+    'dashboard': '/dashboard',
     'physical-api': '/physical-api',
     'strategy-engine': '/strategy-engine',
     'interface-orchestration': '/interface-orchestration',

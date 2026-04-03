@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Login from '../views/Login.vue'
 import Home from '../views/Home.vue'
+import Dashboard from '../views/Dashboard.vue'
 import PhysicalApi from '../views/PhysicalApi.vue'
 import StrategyEngine from '../views/StrategyEngine.vue'
 import HolographicLog from '../views/HolographicLog.vue'
@@ -22,6 +23,12 @@ const routes = [
     name: 'Home',
     component: Home,
     meta: { title: '首页 - 天枢系统', requiresAuth: true }
+  },
+  {
+    path: '/dashboard',
+    name: 'Dashboard',
+    component: Dashboard,
+    meta: { title: '实时监控大盘 - 天枢系统', requiresAuth: true }
   },
   {
     path: '/physical-api',
