@@ -1,5 +1,6 @@
 package com.tianshu.router.core.invoker.impl;
 
+import com.tianshu.common.enums.ProtocolTypeEnum;
 import com.tianshu.common.model.PhysicalApiConfig;
 import com.tianshu.router.core.context.TianShuContext;
 import com.tianshu.router.core.invoker.AbstractProtocolInvoker;
@@ -23,13 +24,13 @@ public class TcpProtocolInvoker extends AbstractProtocolInvoker {
 
     @Override
     public String supportProtocol() {
-        return "TCP";
+        return ProtocolTypeEnum.TCP.getCode();
     }
 
     @Override
     public String formatTargetInfo(PhysicalApiConfig physicalApi) {
         // 利用你新增的数据库字段！
-        return "TCP " + physicalApi.getTargetIp() + ":" + physicalApi.getTargetPort();
+        return ProtocolTypeEnum.TCP.getCode() + " " + physicalApi.getTargetIp() + ":" + physicalApi.getTargetPort();
     }
 
     @Override

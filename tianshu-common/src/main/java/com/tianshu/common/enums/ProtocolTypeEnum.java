@@ -12,6 +12,7 @@ public enum ProtocolTypeEnum {
     
     HTTP("HTTP", "HTTP", "超文本传输协议"),
     TCP("TCP", "TCP", "传输控制协议"),
+    OPENFEIGN("OpenFeign", "OpenFeign", "OpenFeign远程调用"),
     GRPC("gRPC", "gRPC", "高性能 RPC 框架"),
     DUBBO("Dubbo", "Dubbo", "阿里巴巴 RPC 框架"),
     CUSTOM("CUSTOM", "CUSTOM", "自定义协议");
