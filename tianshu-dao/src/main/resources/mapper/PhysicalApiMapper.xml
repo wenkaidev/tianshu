@@ -23,6 +23,23 @@
         <result column="tcp_length_field_length" property="tcpLengthFieldLength"/>
         <result column="tcp_length_calc_type" property="tcpLengthCalcType"/>
         
+        <!-- Spring Cloud 专属配置 -->
+        <result column="service_name" property="serviceName"/>
+        <result column="service_path" property="servicePath"/>
+        
+        <!-- 注册中心配置 (Spring Cloud 与 Dubbo 共用) -->
+        <result column="registry_type" property="registryType"/>
+        <result column="registry_url" property="registryUrl"/>
+        <result column="nacos_namespace" property="nacosNamespace"/>
+        <result column="nacos_group" property="nacosGroup"/>
+        
+        <!-- Dubbo 泛化调用专属配置 -->
+        <result column="dubbo_interface" property="dubboInterface"/>
+        <result column="dubbo_method" property="dubboMethod"/>
+        <result column="dubbo_version" property="dubboVersion"/>
+        <result column="dubbo_group" property="dubboGroup"/>
+        <result column="dubbo_param_types" property="dubboParamTypes"/>
+        
         <!-- 自定义与其他配置 -->
         <result column="custom_class_name" property="customClassName"/>
         <result column="request_template" property="requestTemplate"/>
@@ -42,6 +59,9 @@
         id, project_code, physical_code, api_name, protocol_type,
         request_url, http_content_type, connect_timeout_ms, read_timeout_ms,
         target_ip, target_port, tcp_charset, tcp_length_field_length, tcp_length_calc_type,
+        service_name, service_path,
+        registry_type, registry_url, nacos_namespace, nacos_group,
+        dubbo_interface, dubbo_method, dubbo_version, dubbo_group, dubbo_param_types,
         custom_class_name, request_template, is_mock, mock_response,
         is_deleted, create_time, update_time
     </sql>
@@ -139,6 +159,39 @@
         <if test="tcpLengthCalcType != null">
             tcp_length_calc_type,
         </if>
+        <if test="serviceName != null">
+            service_name,
+        </if>
+        <if test="servicePath != null">
+            service_path,
+        </if>
+        <if test="registryType != null">
+            registry_type,
+        </if>
+        <if test="registryUrl != null">
+            registry_url,
+        </if>
+        <if test="nacosNamespace != null">
+            nacos_namespace,
+        </if>
+        <if test="nacosGroup != null">
+            nacos_group,
+        </if>
+        <if test="dubboInterface != null">
+            dubbo_interface,
+        </if>
+        <if test="dubboMethod != null">
+            dubbo_method,
+        </if>
+        <if test="dubboVersion != null">
+            dubbo_version,
+        </if>
+        <if test="dubboGroup != null">
+            dubbo_group,
+        </if>
+        <if test="dubboParamTypes != null">
+            dubbo_param_types,
+        </if>
         <if test="customClassName != null">
             custom_class_name,
         </if>
@@ -193,6 +246,39 @@
         </if>
         <if test="tcpLengthCalcType != null">
             #{tcpLengthCalcType},
+        </if>
+        <if test="serviceName != null">
+            #{serviceName},
+        </if>
+        <if test="servicePath != null">
+            #{servicePath},
+        </if>
+        <if test="registryType != null">
+            #{registryType},
+        </if>
+        <if test="registryUrl != null">
+            #{registryUrl},
+        </if>
+        <if test="nacosNamespace != null">
+            #{nacosNamespace},
+        </if>
+        <if test="nacosGroup != null">
+            #{nacosGroup},
+        </if>
+        <if test="dubboInterface != null">
+            #{dubboInterface},
+        </if>
+        <if test="dubboMethod != null">
+            #{dubboMethod},
+        </if>
+        <if test="dubboVersion != null">
+            #{dubboVersion},
+        </if>
+        <if test="dubboGroup != null">
+            #{dubboGroup},
+        </if>
+        <if test="dubboParamTypes != null">
+            #{dubboParamTypes},
         </if>
         <if test="customClassName != null">
             #{customClassName},
@@ -251,6 +337,39 @@
             </if>
             <if test="tcpLengthCalcType != null">
                 tcp_length_calc_type = #{tcpLengthCalcType},
+            </if>
+            <if test="serviceName != null">
+                service_name = #{serviceName},
+            </if>
+            <if test="servicePath != null">
+                service_path = #{servicePath},
+            </if>
+            <if test="registryType != null">
+                registry_type = #{registryType},
+            </if>
+            <if test="registryUrl != null">
+                registry_url = #{registryUrl},
+            </if>
+            <if test="nacosNamespace != null">
+                nacos_namespace = #{nacosNamespace},
+            </if>
+            <if test="nacosGroup != null">
+                nacos_group = #{nacosGroup},
+            </if>
+            <if test="dubboInterface != null">
+                dubbo_interface = #{dubboInterface},
+            </if>
+            <if test="dubboMethod != null">
+                dubbo_method = #{dubboMethod},
+            </if>
+            <if test="dubboVersion != null">
+                dubbo_version = #{dubboVersion},
+            </if>
+            <if test="dubboGroup != null">
+                dubbo_group = #{dubboGroup},
+            </if>
+            <if test="dubboParamTypes != null">
+                dubbo_param_types = #{dubboParamTypes},
             </if>
             <if test="customClassName != null">
                 custom_class_name = #{customClassName},

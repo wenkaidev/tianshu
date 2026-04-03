@@ -86,6 +86,67 @@ public class PhysicalApiConfig implements Serializable {
      */
     private String tcpLengthCalcType;
 
+    // === Spring Cloud 专属配置 ===
+
+    /**
+     * 服务名 (SpringCloud 适用，如 user-service)
+     */
+    private String serviceName;
+
+    /**
+     * 服务路径 (SpringCloud 适用，如 /api/v1/users)
+     */
+    private String servicePath;
+
+    // === 注册中心配置 (Spring Cloud 与 Dubbo 共用) ===
+
+    /**
+     * 注册中心类型 (如 NACOS, ZOOKEEPER, 留空代表使用网关本地)
+     */
+    private String registryType;
+
+    /**
+     * 独立注册中心地址 (跨集群寻址使用，如 192.168.1.1:8848)
+     */
+    private String registryUrl;
+
+    /**
+     * Nacos 命名空间 ID(多租户隔离使用)
+     */
+    private String nacosNamespace;
+
+    /**
+     * Nacos 服务分组
+     */
+    private String nacosGroup;
+
+    // === Dubbo 泛化调用专属配置 ===
+
+    /**
+     * Dubbo 接口全限定名 (如 com.tianshu.UserService)
+     */
+    private String dubboInterface;
+
+    /**
+     * Dubbo 方法名 (如 getUserInfo)
+     */
+    private String dubboMethod;
+
+    /**
+     * Dubbo 服务版本 (如 1.0.0)
+     */
+    private String dubboVersion;
+
+    /**
+     * Dubbo 服务分组
+     */
+    private String dubboGroup;
+
+    /**
+     * Dubbo 方法参数类型全集 (逗号分隔，如 java.lang.String,java.lang.Integer)
+     */
+    private String dubboParamTypes;
+
     // === 自定义与其他配置 ===
 
     /**
