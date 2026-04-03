@@ -13,7 +13,6 @@ spring:
     username: root
     password: zwk0408.
     
-    # HikariCP 连接池配置
     hikari:
       minimum-idle: 5
       maximum-pool-size: 20
@@ -21,15 +20,6 @@ spring:
       idle-timeout: 600000
       max-lifetime: 1800000
   
-  # MyBatis 配置
-mybatis:
-  mapper-locations: classpath:mapper/**/*.xml
-  type-aliases-package: com.tianshu.dao.entity
-  configuration:
-    map-underscore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
-
-  # Redis 配置
   data:
     redis:
       host: 36.151.148.182
@@ -43,3 +33,10 @@ mybatis:
           max-wait: -1ms
           max-idle: 8
           min-idle: 0
+
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  type-aliases-package: com.tianshu.dao.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
