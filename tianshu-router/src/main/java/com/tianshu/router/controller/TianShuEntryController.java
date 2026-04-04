@@ -3,6 +3,7 @@ package com.tianshu.router.controller;
 import com.tianshu.common.enums.TianShuStatusEnum;
 import com.tianshu.common.result.Result;
 import com.tianshu.router.core.context.TianShuContext;
+import com.tianshu.router.core.context.TianShuContextHolder;
 import com.tianshu.router.core.engine.TianShuEngine;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,11 +67,15 @@ public class TianShuEntryController {
         // 记录请求信息
         log.info("[TianShu] 收到请求：{} {} \nBody: {}", request.getMethod(), request.getRequestURI(), context.getPlatformReqBody());
 
-        // 2. 将 Context 交给网关引擎处理，拿到 Future
-        CompletableFuture<TianShuContext> engineFuture = tianShuEngine.process(context);
+        // 2. 将 Context 设置到 ThreadLocal，确保后续过滤器能访问
+        TianShuContextHolder.setContext(context);
+        
+        try {
+            // 3. 将 Context 交给网关引擎处理，拿到 Future
+            CompletableFuture<TianShuContext> engineFuture = tianShuEngine.process(context);
 
-        // 3. 核心转换：将引擎返回的 Context，转换为 Result 对象，然后直接 return！
-        return engineFuture.thenApply(finalContext -> {
+            // 4. 核心转换：将引擎返回的 Context，转换为 Result 对象，然后直接 return！
+            return engineFuture.thenApply(finalContext -> {
             
             // a. 构建响应报文
             Object responseBody = finalContext.getPlatformRespBody();
@@ -96,7 +101,11 @@ public class TianShuEntryController {
 
             // e. 返回给 Spring MVC，Spring 会负责把它写入底层的 TCP Socket 发给客户端
             return result;
-        });
+            });
+        } finally {
+            // 重要：主线程清理 ThreadLocal，防止内存泄漏
+            TianShuContextHolder.clearContext();
+        }
     }
 
 

@@ -62,8 +62,11 @@ public class TianShuEngine {
                 
             } catch (Exception e) {
                 // 顶级全局异常兜底：防止某个 Filter 发生了未捕获的空指针等严重 Bug 导致网关卡死
-                log.error("[TianShu Engine] 责任链执行发生严重系统级异常，请求中断：{}", ctx.getTraceId(), e);
-                ctx.markError(TianShuStatusEnum.ERROR.getCode(),"Gateway Internal Engine Error: " + e.getMessage());
+                String traceId = ctx != null ? ctx.getTraceId() : "N/A";
+                log.error("[TianShu Engine] 责任链执行发生严重系统级异常，请求中断：{}", traceId, e);
+                if (ctx != null) {
+                    ctx.markError(TianShuStatusEnum.ERROR.getCode(),"Gateway Internal Engine Error: " + e.getMessage());
+                }
             }
             
             return ctx; // 返回给后面的 whenComplete 使用
@@ -76,7 +79,15 @@ public class TianShuEngine {
             // 1. 如果 CompletableFuture 本身抛出了不可预知的异常
             if (exception != null) {
                 log.error("[TianShu Engine] CompletableFuture 发生底层调度异常", exception);
-                ctx.markError(TianShuStatusEnum.ERROR.getCode(),"Async Dispatch Error");
+                if (ctx != null) {
+                    ctx.markError(TianShuStatusEnum.ERROR.getCode(),"Async Dispatch Error");
+                }
+            }
+            
+            // 防御性检查：如果 ctx 为 null，直接返回，避免后续 NPE
+            if (ctx == null) {
+                log.error("[TianShu Engine] 上下文为 null，无法继续处理");
+                return;
             }
 
             // 将 finalContext 和 总耗时 喂给打点器
