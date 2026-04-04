@@ -37,11 +37,11 @@
             <scope>provided</scope>
         </dependency>
         
-        <!-- Java Annotation API (for @PostConstruct, @PreDestroy) -->
+        <!-- Jakarta Annotation API (for @PostConstruct, @PreDestroy) -->
         <dependency>
-            <groupId>javax.annotation</groupId>
-            <artifactId>javax.annotation-api</artifactId>
-            <version>1.3.2</version>
+            <groupId>jakarta.annotation</groupId>
+            <artifactId>jakarta.annotation-api</artifactId>
+            <version>2.1.1</version>
         </dependency>
         
         <!-- Nacos Client (服务发现) -->
@@ -70,6 +70,12 @@
             <groupId>org.redisson</groupId>
             <artifactId>redisson-spring-boot-starter</artifactId>
             <version>3.32.0</version>
+        </dependency>
+        
+        <!-- Spring Data Redis (用于 Pub/Sub 消息监听) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
         
         <!-- tianshu-common 依赖 -->
