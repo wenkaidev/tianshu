@@ -13,6 +13,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.Map;
+
 /**
  * 逻辑路由匹配过滤器
  * Order = 20: 基于内存缓存进行 O(1) 路由寻址
@@ -36,8 +38,16 @@ public class LogicalRouteMatchFilter implements TianShuFilter {
         // 实现逻辑路由查找逻辑
         TianShuContext context = TianShuContextHolder.getContext();
         
-        // 1. 从 Header 中提取 API Code
-        String apiCode = context.getRequestHeaders().get("X-Api-Code");
+        // 1. 从 Header 中提取 API Code（兼容大小写）
+        Map<String, String> headers = context.getRequestHeaders();
+        String apiCode = headers.get("X-Api-Code");
+        if (apiCode == null) {
+            apiCode = headers.get("x-api-code"); // Tomcat 会转为小写
+        }
+        if (apiCode == null) {
+            apiCode = headers.get("X-API-CODE"); // 其他容器可能保持大写
+        }
+        
         if (apiCode == null || apiCode.trim().isEmpty()) {
             log.warn("[Logical Route Match Filter] 缺少必需的请求头 X-Api-Code");
             context.markError(TianShuStatusEnum.ERROR.getCode(), "Missing required header: X-Api-Code");

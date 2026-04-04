@@ -10,6 +10,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+import java.util.Map;
+
 /**
  *  天枢 - 分布式幂等校验拦截器
  *  职责：拦截重复提交的请求，保护下游业务系统
@@ -40,8 +42,16 @@ public class IdempotencyFilter implements TianShuFilter {
     public void doFilter(TianShuFilterChain chain) {
         TianShuContext context = TianShuContextHolder.getContext();
 
-        // 1. 从 Header 强制提取业务方传入的 RequestId
-        String requestId = context.getRequestHeaders().get(REQUEST_ID_HEADER);
+        // 1. 从 Header 强制提取业务方传入的 RequestId（兼容大小写）
+        Map<String, String> headers = context.getRequestHeaders();
+        String requestId = headers.get(REQUEST_ID_HEADER);
+        if (!StringUtils.hasText(requestId)) {
+            requestId = headers.get(REQUEST_ID_HEADER.toLowerCase()); // Tomcat 会转为小写
+        }
+        if (!StringUtils.hasText(requestId)) {
+            requestId = headers.get(REQUEST_ID_HEADER.toUpperCase()); // 其他容器可能保持大写
+        }
+        
         if (!StringUtils.hasText(requestId)) {
             // 调用方没传 RequestId，直接打回！
             log.error("[Idempotency] Missing required header: {}", REQUEST_ID_HEADER);

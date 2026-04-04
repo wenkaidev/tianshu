@@ -58,6 +58,7 @@ public class TianShuEntryController {
             headerMap.put(headerName, request.getHeader(headerName));
         }
         context.setRequestHeaders(headerMap);
+        log.info("[TianShu] 请求头：{}", headerMap);
 
         // 3：提取请求正文 (Body)
         // 利用 Spring 的工具类，直接将底层的 InputStream 拷贝成 UTF-8 字符串
