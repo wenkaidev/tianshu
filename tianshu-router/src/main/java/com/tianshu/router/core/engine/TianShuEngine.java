@@ -97,7 +97,9 @@ public class TianShuEngine {
             TransactionLog logEntity = buildLogEntity(ctx);
             
             // 3. 甩给异步日志追加器，让它慢慢去写数据库！
-            asyncLogProcessor.offer(logEntity);
+            if (logEntity != null) {
+                asyncLogProcessor.offer(logEntity);
+            }
         });
     }
 
@@ -108,8 +110,14 @@ public class TianShuEngine {
      * @return 交易日志实体
      */
     private TransactionLog buildLogEntity(TianShuContext context) {
+
+        if (context.getLogicalApiConfig() == null) {
+            return null;
+        }
         TransactionLog entity = new TransactionLog();
+
         entity.setProjectCode(context.getLogicalApiConfig().getProjectCode());
+        entity.setLogicalCode(context.getLogicalApiConfig().getLogicalCode());
         entity.setRequestId(context.getTraceId());
         entity.setTraceId(context.getTraceId());
         entity.setClientIp(context.getClientIp());
@@ -117,9 +125,13 @@ public class TianShuEngine {
         entity.setStatusCode(context.getStatusCode());
         entity.setErrorMsg(context.getErrorMsg());
 
-        entity.setLogicalCode(context.getLogicalApiCode());
-        entity.setMappingCode(context.getRouteMappingConfig().getMappingCode());
-        entity.setPhysicalCode(context.getPhysicalApiConfig().getPhysicalCode());
+        if (context.getRouteMappingConfig() != null) {
+            entity.setMappingCode(context.getRouteMappingConfig().getMappingCode());
+        }
+        
+        if (context.getPhysicalApiConfig() != null) {
+            entity.setPhysicalCode(context.getPhysicalApiConfig().getPhysicalCode());
+        }
 
         // 截断超长异常堆栈，防止超过数据库 TEXT 字段长度
         if (entity.getErrorMsg() != null && entity.getErrorMsg().length() > 2000) {
@@ -127,15 +139,17 @@ public class TianShuEngine {
         }
         
         // 四大报文字段需要根据实际业务填充
-         entity.setPlatformReq(context.getPlatformReqBody());
-         entity.setPhysicalReq(context.getPhysicalReqBody());
-         entity.setPhysicalResp(context.getPhysicalRespBody());
-         entity.setPlatformResp(context.getPlatformRespBody());
+        entity.setPlatformReq(context.getPlatformReqBody());
+        entity.setPhysicalReq(context.getPhysicalReqBody());
+        entity.setPhysicalResp(context.getPhysicalRespBody());
+        entity.setPlatformResp(context.getPlatformRespBody());
 
-         entity.setRetryCount(0);//重试次数
+        entity.setRetryCount(0); // 重试次数
 
         // 计算总耗时
-        entity.setCostTime(context.getCostTime().intValue());
+        if (context.getCostTime() != null) {
+            entity.setCostTime(context.getCostTime().intValue());
+        }
         entity.setPhysicalCostTime((int) context.getPhysicalCostTime());
         
         return entity;

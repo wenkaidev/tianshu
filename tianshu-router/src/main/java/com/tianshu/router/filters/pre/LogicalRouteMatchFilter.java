@@ -35,23 +35,42 @@ public class LogicalRouteMatchFilter implements TianShuFilter {
     public void doFilter(TianShuFilterChain chain) {
         // 实现逻辑路由查找逻辑
         TianShuContext context = TianShuContextHolder.getContext();
+        
+        // 1. 从 Header 中提取 API Code
         String apiCode = context.getRequestHeaders().get("X-Api-Code");
+        if (apiCode == null || apiCode.trim().isEmpty()) {
+            log.warn("[Logical Route Match Filter] 缺少必需的请求头 X-Api-Code");
+            context.markError(TianShuStatusEnum.ERROR.getCode(), "Missing required header: X-Api-Code");
+            return; // 中断责任链
+        }
 
-        // 1. 从缓存 O(1) 拿出只读的逻辑接口配置胖对象
+        // 2. 从缓存 O(1) 拿出只读的逻辑接口配置胖对象
         LogicalApiConfig logicalApi = cacheManager.getLogicalApi(apiCode);
+        if (logicalApi == null) {
+            log.warn("[Logical Route Match Filter] 未找到逻辑接口配置, apiCode: {}", apiCode);
+            context.markError(TianShuStatusEnum.ROUTE_MISS.getCode(), "Logical API not found: " + apiCode);
+            return; // 中断责任链
+        }
 
-        // 2. 执行脚本，匹配出唯一的路由规则 (RouteMappingConfig)
+        // 3. 执行脚本，匹配出唯一的路由规则 (RouteMappingConfig)
         RouteMappingConfig matchedRoute = null;
         try {
             matchedRoute = routeMatcher.match(logicalApi.getRoutes(), context);
         } catch (Exception e) {
             // 匹配失败，记录日志并返回
             log.warn("[Logical Route Match Filter] 逻辑接口匹配失败, 逻辑接口: {}, 错误信息: {}", apiCode, e.getMessage());
-            context.markError(TianShuStatusEnum.ROUTE_MISS.getCode(),TianShuStatusEnum.ROUTE_MISS.getDesc());
+            context.markError(TianShuStatusEnum.ROUTE_MISS.getCode(), TianShuStatusEnum.ROUTE_MISS.getDesc());
+            return; // 中断责任链
+        }
+        
+        // 4. 如果没匹配到路由规则
+        if (matchedRoute == null) {
+            log.warn("[Logical Route Match Filter] 未匹配到任何路由规则, apiCode: {}", apiCode);
+            context.markError(TianShuStatusEnum.ROUTE_MISS.getCode(), "No matching route found for apiCode: " + apiCode);
             return; // 中断责任链
         }
 
-        // 3. 巅峰性能：仅仅是指针赋值！零 GC负担！
+        // 5. 巅峰性能：仅仅是指针赋值！零 GC负担！
         context.setLogicalApiConfig(logicalApi);
         context.setRouteMappingConfig(matchedRoute);
         context.setPhysicalApiConfig(matchedRoute.getPhysicalApi());
