@@ -6,8 +6,11 @@ import com.tianshu.common.model.LogicalApiConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.connection.Message;
 import org.springframework.data.redis.connection.MessageListener;
+import org.springframework.data.redis.listener.PatternTopic;
+import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.PostConstruct;
 import java.util.List;
 import java.util.Map;
 
@@ -20,13 +23,26 @@ public class ConfigUpdateMessageListener implements MessageListener {
 
     private final TianShuConfigCacheManager cacheManager;
     private final ConfigQueryService configQueryService;
+    private final RedisMessageListenerContainer listenerContainer;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public ConfigUpdateMessageListener(
             TianShuConfigCacheManager cacheManager,
-            ConfigQueryService configQueryService) {
+            ConfigQueryService configQueryService,
+            RedisMessageListenerContainer listenerContainer) {
         this.cacheManager = cacheManager;
         this.configQueryService = configQueryService;
+        this.listenerContainer = listenerContainer;
+    }
+    
+    /**
+     * 在 Bean 初始化完成后，注册监听器到容器
+     */
+    @PostConstruct
+    public void registerListener() {
+        log.info("[TianShu Cache] 正在注册配置变更监听器，频道: {}", RedisKeyConst.TOPIC_CONFIG_UPDATE);
+        listenerContainer.addMessageListener(this, new PatternTopic(RedisKeyConst.TOPIC_CONFIG_UPDATE));
+        log.info("[TianShu Cache] 配置变更监听器注册成功，开始监听频道: {}", RedisKeyConst.TOPIC_CONFIG_UPDATE);
     }
 
     @Override
