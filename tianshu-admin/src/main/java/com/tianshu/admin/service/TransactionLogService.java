@@ -25,12 +25,12 @@ public class TransactionLogService {
     /**
      * 分页查询日志列表（不包含大字段）
      */
-    public Map<String, Object> listByPage(String projectCode, String traceId, String bizNo, 
+    public Map<String, Object> listByPage(String projectCode, String traceId, String requestId,
                                           String logicalCode, String statusCode, 
                                           String startTime, String endTime,
                                           Integer currentPage, Integer pageSize) {
-        logger.info("分页查询交易日志，projectCode={}, traceId={}, bizNo={}, logicalCode={}, statusCode={}", 
-            projectCode, traceId, bizNo, logicalCode, statusCode);
+        logger.info("分页查询交易日志，projectCode={}, traceId={}, requestId={}, logicalCode={}, statusCode={}", 
+            projectCode, traceId, requestId, logicalCode, statusCode);
 
         Map<String, Object> result = new HashMap<>();
 
@@ -39,7 +39,7 @@ public class TransactionLogService {
             TransactionLog query = new TransactionLog();
             query.setProjectCode(projectCode);
             query.setTraceId(traceId);
-            query.setBizNo(bizNo);
+            query.setRequestId(requestId);
             query.setLogicalCode(logicalCode);
             query.setStatusCode(statusCode);
             

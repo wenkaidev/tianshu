@@ -61,8 +61,8 @@
             <if test="traceId != null and traceId != ''">
                 AND trace_id = #{traceId}
             </if>
-            <if test="bizNo != null and bizNo != ''">
-                AND biz_no = #{bizNo}
+            <if test="requestId != null and requestId != ''">
+                AND request_id = #{requestId}
             </if>
             <if test="logicalCode != null and logicalCode != ''">
                 AND logical_code = #{logicalCode}
@@ -92,8 +92,8 @@
             <if test="traceId != null and traceId != ''">
                 AND trace_id = #{traceId}
             </if>
-            <if test="bizNo != null and bizNo != ''">
-                AND biz_no = #{bizNo}
+            <if test="requestId != null and requestId != ''">
+                AND request_id = #{requestId}
             </if>
             <if test="logicalCode != null and logicalCode != ''">
                 AND logical_code = #{logicalCode}

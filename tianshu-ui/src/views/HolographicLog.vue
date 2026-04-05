@@ -32,33 +32,23 @@
             <el-form-item label="全局追踪号">
               <el-input v-model="searchForm.traceId" placeholder="请输入 trace_id" clearable style="width: 200px" />
             </el-form-item>
-            <el-form-item label="业务单号">
-              <el-input v-model="searchForm.bizNo" placeholder="请输入 biz_no" clearable style="width: 200px" />
+            <el-form-item label="请求流水号">
+              <el-input v-model="searchForm.requestId" placeholder="请输入 request_id" clearable style="width: 200px" />
             </el-form-item>
-            <el-form-item label="逻辑入口">
-              <el-select 
-                v-model="searchForm.logicalCode" 
-                placeholder="请选择逻辑接口" 
-                filterable 
-                clearable 
-                style="width: 220px"
-              >
-                <el-option
-                  v-for="item in logicalCodes"
-                  :key="item.logicalCode"
-                  :label="`${item.logicalCode} - ${item.apiName}`"
-                  :value="item.logicalCode"
-                />
-              </el-select>
+            <el-form-item label="逻辑接口Code">
+              <el-input v-model="searchForm.logicalCode" placeholder="请输入逻辑接口Code" clearable style="width: 200px" />
             </el-form-item>
             <el-form-item label="执行状态">
-              <el-select v-model="searchForm.statusCode" placeholder="请选择状态" clearable style="width: 150px">
+              <el-select v-model="searchForm.statusCode" placeholder="请选择状态" clearable style="width: 180px">
                 <el-option label="SUCCESS (成功)" value="SUCCESS" />
                 <el-option label="MOCK (挡板)" value="MOCK" />
-                <el-option label="TIMEOUT (超时)" value="TIMEOUT" />
+                <el-option label="CACHE_HIT (缓存命中)" value="CACHE_HIT" />
                 <el-option label="ROUTE_MISS (路由失败)" value="ROUTE_MISS" />
-                <el-option label="ERROR (系统异常)" value="ERROR" />
                 <el-option label="BLOCKED (防护阻断)" value="BLOCKED" />
+                <el-option label="CONNECT_ERROR (连接失败)" value="CONNECT_ERROR" />
+                <el-option label="TIMEOUT (超时)" value="TIMEOUT" />
+                <el-option label="UNKNOWN (状态未知)" value="UNKNOWN" />
+                <el-option label="ERROR (系统异常)" value="ERROR" />
               </el-select>
             </el-form-item>
             <el-form-item>
@@ -318,13 +308,10 @@ const activeTab = ref('platformReq')
 // 当前项目编码
 const currentProjectCode = ref('')
 
-// 逻辑接口 CODE 列表（用于搜索下拉框）
-const logicalCodes = ref([])
-
 // 搜索表单
 const searchForm = reactive({
   traceId: '',
-  bizNo: '',
+  requestId: '',
   logicalCode: '',
   statusCode: ''
 })
@@ -383,10 +370,13 @@ const getStatusCodeTagType = (status) => {
   const types = {
     SUCCESS: 'success',
     MOCK: 'info',
+    CACHE_HIT: 'success',
     TIMEOUT: 'warning',
     ROUTE_MISS: 'danger',
     ERROR: 'danger',
-    BLOCKED: 'warning'
+    BLOCKED: 'warning',
+    CONNECT_ERROR: 'danger',
+    UNKNOWN: 'info'
   }
   return types[status] || 'info'
 }
@@ -396,10 +386,13 @@ const getStatusLabel = (status) => {
   const labels = {
     SUCCESS: '成功',
     MOCK: '挡板',
+    CACHE_HIT: '缓存命中',
     TIMEOUT: '超时',
     ROUTE_MISS: '路由失败',
     ERROR: '系统异常',
-    BLOCKED: '防护阻断'
+    BLOCKED: '防护阻断',
+    CONNECT_ERROR: '连接失败',
+    UNKNOWN: '状态未知'
   }
   return labels[status] || status
 }
@@ -484,22 +477,6 @@ const handleProjectChange = (projectCode) => {
   loadData() // 重新加载数据
 }
 
-// 加载逻辑接口列表
-const loadLogicalCodes = async () => {
-  if (!currentProjectCode.value) return
-  
-  try {
-    const response = await axios.get('/api/logical-api/list-by-project', {
-      params: { projectCode: currentProjectCode.value }
-    })
-    if (response.data.code === 200) {
-      logicalCodes.value = response.data.data.list || []
-    }
-  } catch (error) {
-    console.error('加载逻辑接口列表失败:', error)
-  }
-}
-
 // 加载数据
 const loadData = async () => {
   loading.value = true
@@ -512,7 +489,7 @@ const loadData = async () => {
     }
     
     if (searchForm.traceId) params.traceId = searchForm.traceId
-    if (searchForm.bizNo) params.bizNo = searchForm.bizNo
+    if (searchForm.requestId) params.requestId = searchForm.requestId
     if (searchForm.logicalCode) params.logicalCode = searchForm.logicalCode
     if (searchForm.statusCode) params.statusCode = searchForm.statusCode
     
@@ -551,7 +528,7 @@ const handleSearch = () => {
 // 重置
 const handleReset = () => {
   searchForm.traceId = ''
-  searchForm.bizNo = ''
+  searchForm.requestId = ''
   searchForm.logicalCode = ''
   searchForm.statusCode = ''
   dateRange.value = []
@@ -611,7 +588,6 @@ onMounted(() => {
     currentProjectCode.value = systemHeaderRef.value.getCurrentProjectCode() || ''
   }
   
-  loadLogicalCodes()
   loadData()
 })
 </script>

@@ -31,7 +31,7 @@ public class TransactionLogController {
     public Result<Map<String, Object>> list(
             @RequestParam(required = false) String projectCode,
             @RequestParam(required = false) String traceId,
-            @RequestParam(required = false) String bizNo,
+            @RequestParam(required = false) String requestId,
             @RequestParam(required = false) String logicalCode,
             @RequestParam(required = false) String statusCode,
             @RequestParam(required = false) String startTime,
@@ -40,10 +40,10 @@ public class TransactionLogController {
             @RequestParam(defaultValue = "10") Integer pageSize
     ) {
         try {
-            logger.info("查询交易日志列表，projectCode={}, currentPage={}, pageSize={}", projectCode, currentPage, pageSize);
+            logger.info("查询交易日志列表，projectCode={}, requestId={}, currentPage={}, pageSize={}", projectCode, requestId, currentPage, pageSize);
 
             Map<String, Object> result = transactionLogService.listByPage(
-                projectCode, traceId, bizNo, logicalCode, statusCode, 
+                projectCode, traceId, requestId, logicalCode, statusCode, 
                 startTime, endTime, currentPage, pageSize
             );
 
