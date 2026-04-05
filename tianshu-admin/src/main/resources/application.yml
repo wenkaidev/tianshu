@@ -33,6 +33,11 @@ spring:
           max-wait: 3000ms
           max-idle: 10
           min-idle: 5
+          # 关键配置：启用连接测试，避免使用失效连接
+          test-on-borrow: true
+          test-while-idle: true
+          # 空闲连接检测间隔（毫秒），建议小于 Redis 服务端 timeout
+          time-between-eviction-runs: 30000
         shutdown-timeout: 100ms
 
 mybatis:
