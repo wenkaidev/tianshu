@@ -34,7 +34,8 @@ public class GroovySandboxUtil {
         // 禁用所有包导入 (除了基本类型和我们需要的数据结构)
         secureASTCustomizer.setImportsWhitelist(Arrays.asList(
                 "java.util.HashMap", "java.util.ArrayList", "java.util.Map", "java.util.List",
-                "java.lang.String", "java.lang.Integer", "java.lang.Long", "java.lang.Boolean", "java.lang.Double"
+                "java.lang.String", "java.lang.Integer", "java.lang.Long",
+                "java.lang.Boolean", "java.lang.Double","org.apache.commons.codec.digest.DigestUtils"
         ));
 
         // 彻底封死 import java.lang.System / Runtime / Class / Thread
@@ -93,7 +94,7 @@ public class GroovySandboxUtil {
     }
 
     /**
-     * 🧠 缓存驱动的极速编译器
+     * 缓存驱动的极速编译器
      */
     private static Class<? extends Script> getCompiledClass(String scriptText) {
         // 使用 MD5 作为缓存 Key，因为脚本内容可能很长，直接做 Key 会消耗大量堆内存
@@ -101,7 +102,7 @@ public class GroovySandboxUtil {
 
         // 经典的 ConcurrentHashMap 缓存获取模式 (并发安全)
         return SCRIPT_CLASS_CACHE.computeIfAbsent(scriptMd5, key -> {
-            log.info("[Groovy Sandbox] 首次遇到新脚本，触发昂贵的底层编译: {}", scriptMd5);
+            log.info("[Groovy Sandbox] 首次遇到新脚本，触发底层编译: {}", scriptMd5);
             // 真正的编译动作，耗时极高，但每个脚本生命周期内只执行一次！
             return GROOVY_CLASS_LOADER.parseClass(scriptText);
         });
