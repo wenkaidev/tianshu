@@ -18,9 +18,12 @@ spring:
       maximum-pool-size: 20
       connection-timeout: 30000
       idle-timeout: 300000
-      max-lifetime: 600000
+      max-lifetime: 1800000
       connection-test-query: SELECT 1
       pool-name: TianShuAdminHikariPool
+      # 启用连接测试，避免使用已关闭的连接
+      connection-init-sql: SELECT 1
+      validation-timeout: 5000
   
   data:
     redis:
