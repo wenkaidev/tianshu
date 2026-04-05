@@ -214,27 +214,22 @@
           <template #label>
             <span>📤 物理外呼请求</span>
           </template>
-          <div v-if="isBlockedOrMock" class="empty-state">
-            <el-empty description="当前请求被拦截 / 命中 Mock，未产生真实下游交互" :image-size="80" />
+          <div class="code-viewer-toolbar">
+            <el-button size="small" @click="formatCurrentCode('json')">
+              <el-icon><magic-stick /></el-icon>
+              格式化 JSON
+            </el-button>
+            <el-button size="small" @click="formatCurrentCode('xml')">
+              <el-icon><document /></el-icon>
+              格式化 XML
+            </el-button>
+            <el-button size="small" @click="copyCurrentCode">
+              <el-icon><copy-document /></el-icon>
+              复制完整报文
+            </el-button>
           </div>
-          <div v-else>
-            <div class="code-viewer-toolbar">
-              <el-button size="small" @click="formatCurrentCode('json')">
-                <el-icon><magic-stick /></el-icon>
-                格式化 JSON
-              </el-button>
-              <el-button size="small" @click="formatCurrentCode('xml')">
-                <el-icon><document /></el-icon>
-                格式化 XML
-              </el-button>
-              <el-button size="small" @click="copyCurrentCode">
-                <el-icon><copy-document /></el-icon>
-                复制完整报文
-              </el-button>
-            </div>
-            <div class="code-viewer">
-              <pre class="code-block">{{ formattedCode.physicalReq }}</pre>
-            </div>
+          <div class="code-viewer">
+            <pre class="code-block">{{ formattedCode.physicalReq }}</pre>
           </div>
         </el-tab-pane>
 
@@ -242,27 +237,22 @@
           <template #label>
             <span>📥 物理外呼响应</span>
           </template>
-          <div v-if="isBlockedOrMock" class="empty-state">
-            <el-empty description="当前请求被拦截 / 命中 Mock，未产生真实下游交互" :image-size="80" />
+          <div class="code-viewer-toolbar">
+            <el-button size="small" @click="formatCurrentCode('json')">
+              <el-icon><magic-stick /></el-icon>
+              格式化 JSON
+            </el-button>
+            <el-button size="small" @click="formatCurrentCode('xml')">
+              <el-icon><document /></el-icon>
+              格式化 XML
+            </el-button>
+            <el-button size="small" @click="copyCurrentCode">
+              <el-icon><copy-document /></el-icon>
+              复制完整报文
+            </el-button>
           </div>
-          <div v-else>
-            <div class="code-viewer-toolbar">
-              <el-button size="small" @click="formatCurrentCode('json')">
-                <el-icon><magic-stick /></el-icon>
-                格式化 JSON
-              </el-button>
-              <el-button size="small" @click="formatCurrentCode('xml')">
-                <el-icon><document /></el-icon>
-                格式化 XML
-              </el-button>
-              <el-button size="small" @click="copyCurrentCode">
-                <el-icon><copy-document /></el-icon>
-                复制完整报文
-              </el-button>
-            </div>
-            <div class="code-viewer">
-              <pre class="code-block">{{ formattedCode.physicalResp }}</pre>
-            </div>
+          <div class="code-viewer">
+            <pre class="code-block">{{ formattedCode.physicalResp }}</pre>
           </div>
         </el-tab-pane>
 
@@ -290,7 +280,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Search, Refresh, CopyDocument, MagicStick, Document, WarningFilled } from '@element-plus/icons-vue'
@@ -358,11 +348,6 @@ const formattedCode = reactive({
   physicalReq: '',
   physicalResp: '',
   platformResp: ''
-})
-
-// 计算属性：判断是否为 BLOCKED 或 MOCK 状态
-const isBlockedOrMock = computed(() => {
-  return ['BLOCKED', 'MOCK'].includes(currentDetail.statusCode)
 })
 
 // 获取状态码的标签类型
