@@ -74,7 +74,7 @@
       </el-main>
       
       <el-footer>
-        <p>© 2026 天枢系统。All rights reserved.</p>
+        <p>© 2026 wenkaidev. All rights reserved.</p>
       </el-footer>
     </el-container>
   </div>

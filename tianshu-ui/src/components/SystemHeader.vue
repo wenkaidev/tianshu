@@ -44,7 +44,7 @@
       <!-- 用户信息 -->
       <div class="user-info">
         <el-avatar :size="32" src="https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png" />
-        <span>admin</span>
+        <span>tianshu</span>
         <el-button link type="danger" style="margin-left: 10px; color: white;" @click="handleLogout">退出登录</el-button>
       </div>
     </div>

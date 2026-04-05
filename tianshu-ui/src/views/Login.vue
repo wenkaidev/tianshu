@@ -47,7 +47,7 @@
       </el-form>
       
       <div class="login-footer">
-        <p>© 2026 天枢系统。All rights reserved.</p>
+        <p>© 2026 wenkaidev. All rights reserved.</p>
       </div>
     </div>
   </div>
@@ -57,6 +57,7 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import request from '../utils/request'
 
 const router = useRouter()
 const loginFormRef = ref(null)
@@ -83,22 +84,26 @@ const handleLogin = async () => {
     if (valid) {
       loading.value = true
       
-      // 模拟登录验证
-      setTimeout(() => {
-        if (loginForm.username === 'admin' && loginForm.password === 'admin') {
-          // 登录成功，存储用户信息
-          localStorage.setItem('user', JSON.stringify({
-            username: 'admin',
-            token: 'mock-token-' + Date.now()
-          }))
-          
-          ElMessage.success('登录成功')
-          router.push('/home')
-        } else {
-          ElMessage.error('用户名或密码错误')
-        }
+      try {
+        // 调用后端登录接口
+        const responseData = await request.post('/auth/login', {
+          username: loginForm.username,
+          password: loginForm.password
+        })
+        
+        // 登录成功，存储用户信息（responseData 已经是解包后的 data）
+        localStorage.setItem('user', JSON.stringify({
+          username: responseData.username,
+          token: responseData.token
+        }))
+        
+        ElMessage.success('登录成功')
+        router.push('/home')
+      } catch (error) {
+        ElMessage.error(error.message || '登录失败，请检查用户名和密码')
+      } finally {
         loading.value = false
-      }, 1000)
+      }
     }
   })
 }
