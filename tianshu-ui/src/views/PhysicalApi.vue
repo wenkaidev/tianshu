@@ -37,8 +37,8 @@
                 <el-option label="HTTP" value="HTTP" />
                 <el-option label="TCP" value="TCP" />
                 <el-option label="CUSTOM" value="CUSTOM" />
-                <el-option label="OpenFeign" value="OPEN_FEIGN" />
-                <el-option label="DUBBO" value="DUBBO" />
+                <el-option label="OpenFeign" value="OpenFeign" />
+                <el-option label="Dubbo" value="Dubbo" />
               </el-select>
             </el-form-item>
             <el-form-item>
@@ -79,8 +79,8 @@
                 <span v-if="row.protocolType === 'HTTP'">{{ row.requestUrl }}</span>
                 <span v-else-if="row.protocolType === 'TCP'">{{ row.targetIp }}:{{ row.targetPort }}</span>
                 <span v-else-if="row.protocolType === 'CUSTOM'">{{ row.customClassName }}</span>
-                <span v-else-if="row.protocolType === 'OPEN_FEIGN'">{{ row.serviceName }}{{ row.servicePath }}</span>
-                <span v-else-if="row.protocolType === 'DUBBO'">{{ row.dubboInterface }}#{{ row.dubboMethod }}</span>
+                <span v-else-if="row.protocolType === 'OpenFeign'">{{ row.serviceName }}{{ row.servicePath }}</span>
+                <span v-else-if="row.protocolType === 'Dubbo'">{{ row.dubboInterface }}#{{ row.dubboMethod }}</span>
               </template>
             </el-table-column>
             <el-table-column prop="isMock" label="Mock 状态" width="100">
@@ -159,8 +159,8 @@
             <el-radio-button value="HTTP">HTTP</el-radio-button>
             <el-radio-button value="TCP">TCP</el-radio-button>
             <el-radio-button value="CUSTOM">CUSTOM</el-radio-button>
-            <el-radio-button value="OPEN_FEIGN">OpenFeign</el-radio-button>
-            <el-radio-button value="DUBBO">DUBBO</el-radio-button>
+            <el-radio-button value="OpenFeign">OpenFeign</el-radio-button>
+            <el-radio-button value="Dubbo">Dubbo</el-radio-button>
           </el-radio-group>
         </el-form-item>
 
@@ -285,7 +285,7 @@
         </template>
 
         <!-- 联动状态 D: OpenFeign 协议 -->
-        <template v-if="formData.protocolType === 'OPEN_FEIGN'">
+        <template v-if="formData.protocolType === 'OpenFeign'">
           <el-form-item label="注册中心类型" prop="registryType">
             <el-select v-model="formData.registryType" placeholder="请选择注册中心类型" style="width: 100%">
               <el-option label="NACOS" value="NACOS" />
@@ -331,7 +331,7 @@
         </template>
 
         <!-- 联动状态 E: DUBBO 协议 -->
-        <template v-if="formData.protocolType === 'DUBBO'">
+        <template v-if="formData.protocolType === 'Dubbo'">
           <el-form-item label="注册中心类型" prop="registryType">
             <el-select v-model="formData.registryType" placeholder="请选择注册中心类型" style="width: 100%">
               <el-option label="NACOS" value="NACOS" />
@@ -437,7 +437,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
@@ -550,11 +550,11 @@ const dialogTitle = computed(() => (isEdit.value ? '编辑物理接口' : '新�
 // 获取协议类型的标签颜色
 const getProtocolTagType = (protocol) => {
   const types = {
-    HTTP: 'success',      // 蓝色
+    HTTP: 'success',      // 绿色
     TCP: 'warning',       // 橙色
     CUSTOM: 'info',       // 灰色
-    OPEN_FEIGN: 'primary', // 蓝色
-    DUBBO: 'danger'       // 红色
+    OpenFeign: 'primary', // 蓝色
+    Dubbo: 'danger'       // 红色
   }
   return types[protocol] || 'info'
 }
@@ -728,39 +728,53 @@ const handleAdd = () => {
 const handleEdit = (row) => {
   isEdit.value = true
   
-  // 逐个字段赋值，确保数据干净无残留
-  formData.id = row.id || undefined
-  formData.projectCode = row.projectCode || ''
-  formData.physicalCode = row.physicalCode || ''
-  formData.apiName = row.apiName || ''
-  formData.protocolType = row.protocolType || ''
-  formData.requestUrl = row.protocolType === 'HTTP' ? (row.requestUrl || '') : ''
-  formData.httpContentType = row.httpContentType || ''
-  formData.targetIp = row.protocolType === 'TCP' ? (row.targetIp || '') : ''
-  formData.targetPort = row.protocolType === 'TCP' ? (row.targetPort || null) : null
-  formData.tcpCharset = row.tcpCharset || 'UTF-8'
-  formData.tcpLengthFieldLength = row.tcpLengthFieldLength || 2
-  formData.tcpLengthCalcType = row.tcpLengthCalcType || ''
-  formData.customClassName = row.protocolType === 'CUSTOM' ? (row.customClassName || '') : ''
-  formData.connectTimeoutMs = row.connectTimeoutMs || 3000
-  formData.readTimeoutMs = row.readTimeoutMs || 5000
-  formData.requestTemplate = row.requestTemplate || ''
-  formData.isMock = row.isMock || 0
-  formData.mockResponse = row.mockResponse || ''
-  // OpenFeign 和 DUBBO 字段
-  formData.serviceName = row.protocolType === 'OPEN_FEIGN' ? (row.serviceName || '') : ''
-  formData.servicePath = row.protocolType === 'OPEN_FEIGN' ? (row.servicePath || '') : ''
-  formData.registryType = row.registryType || ''
-  formData.registryUrl = row.registryUrl || ''
-  formData.nacosNamespace = row.nacosNamespace || ''
-  formData.nacosGroup = row.nacosGroup || ''
-  formData.dubboInterface = row.protocolType === 'DUBBO' ? (row.dubboInterface || '') : ''
-  formData.dubboMethod = row.protocolType === 'DUBBO' ? (row.dubboMethod || '') : ''
-  formData.dubboVersion = row.protocolType === 'DUBBO' ? (row.dubboVersion || '') : ''
-  formData.dubboGroup = row.protocolType === 'DUBBO' ? (row.dubboGroup || '') : ''
-  formData.dubboParamTypes = row.protocolType === 'DUBBO' ? (row.dubboParamTypes || '') : ''
+  console.log('编辑物理接口，原始数据:', row)
+  console.log('协议类型:', row.protocolType, '类型:', typeof row.protocolType)
   
-  dialogVisible.value = true
+  // 先关闭对话框，确保表单重置
+  dialogVisible.value = false
+  
+  // 使用 nextTick 确保 DOM 更新后再赋值
+  nextTick(() => {
+    // 逐个字段赋值，确保数据干净无残留
+    formData.id = row.id || undefined
+    formData.projectCode = row.projectCode || ''
+    formData.physicalCode = row.physicalCode || ''
+    formData.apiName = row.apiName || ''
+    formData.protocolType = row.protocolType || ''
+    formData.requestUrl = row.protocolType === 'HTTP' ? (row.requestUrl || '') : ''
+    formData.httpContentType = row.httpContentType || ''
+    formData.targetIp = row.protocolType === 'TCP' ? (row.targetIp || '') : ''
+    formData.targetPort = row.protocolType === 'TCP' ? (row.targetPort || null) : null
+    formData.tcpCharset = row.tcpCharset || 'UTF-8'
+    formData.tcpLengthFieldLength = row.tcpLengthFieldLength || 2
+    formData.tcpLengthCalcType = row.tcpLengthCalcType || ''
+    formData.customClassName = row.protocolType === 'CUSTOM' ? (row.customClassName || '') : ''
+    formData.connectTimeoutMs = row.connectTimeoutMs || 3000
+    formData.readTimeoutMs = row.readTimeoutMs || 5000
+    formData.requestTemplate = row.requestTemplate || ''
+    formData.isMock = row.isMock !== undefined ? row.isMock : 0
+    formData.mockResponse = row.mockResponse || ''
+    // OpenFeign 和 Dubbo 字段
+    formData.serviceName = row.protocolType === 'OpenFeign' ? (row.serviceName || '') : ''
+    formData.servicePath = row.protocolType === 'OpenFeign' ? (row.servicePath || '') : ''
+    formData.registryType = row.registryType || ''
+    formData.registryUrl = row.registryUrl || ''
+    formData.nacosNamespace = row.nacosNamespace || ''
+    formData.nacosGroup = row.nacosGroup || ''
+    formData.dubboInterface = row.protocolType === 'Dubbo' ? (row.dubboInterface || '') : ''
+    formData.dubboMethod = row.protocolType === 'Dubbo' ? (row.dubboMethod || '') : ''
+    formData.dubboVersion = row.protocolType === 'Dubbo' ? (row.dubboVersion || '') : ''
+    formData.dubboGroup = row.protocolType === 'Dubbo' ? (row.dubboGroup || '') : ''
+    formData.dubboParamTypes = row.protocolType === 'Dubbo' ? (row.dubboParamTypes || '') : ''
+    
+    console.log('赋值后的 formData.protocolType:', formData.protocolType, '类型:', typeof formData.protocolType)
+    
+    // 再次使用 nextTick 确保响应式更新完成后再打开对话框
+    nextTick(() => {
+      dialogVisible.value = true
+    })
+  })
 }
 
 // 删除
@@ -806,7 +820,7 @@ const handleProtocolChange = (value) => {
   if (value !== 'CUSTOM') {
     formData.customClassName = ''
   }
-  if (value !== 'OPEN_FEIGN') {
+  if (value !== 'OpenFeign') {
     formData.serviceName = ''
     formData.servicePath = ''
     formData.registryType = ''
@@ -814,14 +828,14 @@ const handleProtocolChange = (value) => {
     formData.nacosNamespace = ''
     formData.nacosGroup = ''
   }
-  if (value !== 'DUBBO') {
+  if (value !== 'Dubbo') {
     formData.dubboInterface = ''
     formData.dubboMethod = ''
     formData.dubboVersion = ''
     formData.dubboGroup = ''
     formData.dubboParamTypes = ''
-    // 如果是从 OPEN_FEIGN 切换到 DUBBO，保留注册中心信息
-    if (value === 'OPEN_FEIGN') {
+    // 如果是从 OpenFeign 切换到 Dubbo，保留注册中心信息
+    if (value === 'OpenFeign') {
       // 不需要清空
     } else {
       formData.registryType = ''
