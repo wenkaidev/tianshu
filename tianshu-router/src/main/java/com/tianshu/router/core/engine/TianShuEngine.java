@@ -118,7 +118,7 @@ public class TianShuEngine {
 
         entity.setProjectCode(context.getLogicalApiConfig().getProjectCode());
         entity.setLogicalCode(context.getLogicalApiConfig().getLogicalCode());
-        entity.setRequestId(context.getTraceId());
+        entity.setRequestId(context.getRequestId());
         entity.setTraceId(context.getTraceId());
         entity.setClientIp(context.getClientIp());
         entity.setGatewayIp(context.getGatewayIp());

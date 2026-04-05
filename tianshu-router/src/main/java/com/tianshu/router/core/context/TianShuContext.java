@@ -125,6 +125,8 @@ public class TianShuContext {
      * 计算耗时（毫秒）
      */
     public Long getCostTime() {
-        return endTime - startTime;
+        // 如果 endTime 还未设置，使用当前时间
+        long end = (endTime > 0) ? endTime : System.currentTimeMillis();
+        return end - startTime;
     }
 }
