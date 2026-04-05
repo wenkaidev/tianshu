@@ -53,6 +53,7 @@ public class LogicalRouteMatchFilter implements TianShuFilter {
             context.markError(TianShuStatusEnum.ERROR.getCode(), "Missing required header: X-Api-Code");
             return; // 中断责任链
         }
+        context.setLogicalApiCode(apiCode);
 
         // 2. 从缓存 O(1) 拿出只读的逻辑接口配置胖对象
         LogicalApiConfig logicalApi = cacheManager.getLogicalApi(apiCode);
@@ -80,7 +81,7 @@ public class LogicalRouteMatchFilter implements TianShuFilter {
             return; // 中断责任链
         }
 
-        // 5. 巅峰性能：仅仅是指针赋值！零 GC负担！
+        // 5. 指针赋值！零 GC负担！
         context.setLogicalApiConfig(logicalApi);
         context.setRouteMappingConfig(matchedRoute);
         context.setPhysicalApiConfig(matchedRoute.getPhysicalApi());

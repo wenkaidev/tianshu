@@ -36,18 +36,18 @@ public class PreStrategyFilter implements TianShuFilter {
         // 1. 极速获取提前组装好的只读策略列表
         List<StrategyConfig> preStrategies = routeMapping.getPreStrategies();
 
-        // 2. 如果没有挂载任何前置策略，直接放行，零性能损耗
+        // 2. 如果没有挂载任何前置策略，直接放行
         if (preStrategies == null || preStrategies.isEmpty()) {
             chain.doFilter();
             return;
         }
 
         // ==========================================
-        // 🌟 核心动作：构建 Groovy 沙箱的执行环境
+        // 核心动作：构建 Groovy 沙箱的执行环境
         // ==========================================
         Map<String, Object> scriptEnv = new HashMap<>();
 
-        // 💡 直接把上一关 (PayloadParseFilter) 已经解析好并塞满数据的 BusinessData 的内存引用传进去！
+        // 直接把上一关 (PayloadParseFilter) 已经解析好并塞满数据的 BusinessData 的内存引用传进去！
         // 脚本里的任何 data.put() 都会直接修改这块内存。
         scriptEnv.put("data", context.getBusinessData());
 
@@ -55,7 +55,7 @@ public class PreStrategyFilter implements TianShuFilter {
         scriptEnv.put("headers", context.getRequestHeaders());
 
         // ==========================================
-        // 🌟 依次执行前置策略脚本
+        // 依次执行前置策略脚本
         // ==========================================
         for (StrategyConfig strategy : preStrategies) {
             try {
@@ -70,7 +70,7 @@ public class PreStrategyFilter implements TianShuFilter {
             }
         }
 
-        // 3. 脚本全部通关，放行！此时 context 里的 BusinessData 已经被洗得干干净净、服服帖帖了。
+        // 3. 脚本全部通关，放行！此时 context 里的 BusinessData 已经被洗得干干净净了。
         chain.doFilter();
     }
 }

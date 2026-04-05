@@ -14,7 +14,7 @@ import org.springframework.util.StringUtils;
 import java.util.Map;
 
 /**
- * 🌟 天枢 - 报文解析过滤器
+ * 天枢 - 报文解析过滤器
  * 职责：在所有轻量级校验通过后，将原始 String 报文解析为 Map，塞入 BusinessData 供后续脚本使用
  */
 @Slf4j

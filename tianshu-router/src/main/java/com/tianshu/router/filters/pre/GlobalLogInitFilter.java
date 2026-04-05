@@ -12,7 +12,7 @@ import org.springframework.util.StringUtils;
 import java.util.UUID;
 
 /**
- * 🌟 天枢 - 全局日志初始化过滤器 (首发节点)
+ * 天枢 - 全局日志初始化过滤器 (首发节点)
  * 职责：生成请求流水号、提取/生成链路追踪ID、记录起始时间、植入 MDC
  */
 @Slf4j
