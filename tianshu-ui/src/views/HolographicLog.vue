@@ -408,18 +408,94 @@ const formatJsonOrXml = (str, type = 'json') => {
       const obj = typeof str === 'string' ? JSON.parse(str) : str
       return JSON.stringify(obj, null, 2)
     } else if (type === 'xml') {
-      // 简单格式化 XML（添加缩进）
-      let formatted = str.replace(/></g, '>\n<')
-      formatted = formatted.split('\n').map((line, i) => {
-        const indent = line.match(/^\s*/)[0].length
-        return '  '.repeat(i) + line.trim()
-      }).join('\n')
-      return formatted
+      // 使用 DOMParser 进行正确的 XML 格式化
+      const parser = new DOMParser()
+      const xmlDoc = parser.parseFromString(str, 'text/xml')
+      
+      // 检查是否有解析错误
+      const parseError = xmlDoc.querySelector('parsererror')
+      if (parseError) {
+        console.warn('XML 解析失败，使用备用方案')
+        return formatXmlSimple(str)
+      }
+      
+      return formatXmlNode(xmlDoc.documentElement, 0)
     }
     return str
   } catch (e) {
-    return str
+    console.error('XML 格式化失败:', e)
+    return formatXmlSimple(str)
   }
+}
+
+// 简单的 XML 格式化备用方案
+const formatXmlSimple = (str) => {
+  let formatted = ''
+  let indent = 0
+  const tab = '  '
+  
+  // 在标签之间添加换行
+  str = str.replace(/></g, '>\n<')
+  const lines = str.split('\n')
+  
+  lines.forEach(line => {
+    line = line.trim()
+    if (!line) return
+    
+    // 如果是闭合标签，先减少缩进
+    if (line.match(/^<\//)) {
+      indent = Math.max(0, indent - 1)
+    }
+    
+    // 添加当前行
+    formatted += tab.repeat(indent) + line + '\n'
+    
+    // 如果是开始标签且不是自闭合标签，增加缩进
+    // 排除 <?xml 声明和 </ 闭合标签
+    if (line.match(/^<[^\/!?][^>]*[^/]>/) && !line.startsWith('<?')) {
+      indent++
+    }
+  })
+  
+  return formatted.trim()
+}
+
+// 递归格式化 XML 节点
+const formatXmlNode = (node, level) => {
+  const indent = '  '.repeat(level)
+  let result = ''
+  
+  // 处理元素节点
+  if (node.nodeType === Node.ELEMENT_NODE) {
+    const tagName = node.tagName
+    const children = node.childNodes
+    
+    // 检查是否有子节点
+    if (children.length === 0) {
+      // 空元素
+      result += `${indent}<${tagName}/>\n`
+    } else if (children.length === 1 && children[0].nodeType === Node.TEXT_NODE) {
+      // 只有文本内容
+      const text = children[0].textContent.trim()
+      result += `${indent}<${tagName}>${text}</${tagName}>\n`
+    } else {
+      // 有子元素
+      result += `${indent}<${tagName}>\n`
+      
+      for (let i = 0; i < children.length; i++) {
+        const child = children[i]
+        if (child.nodeType === Node.ELEMENT_NODE) {
+          result += formatXmlNode(child, level + 1)
+        } else if (child.nodeType === Node.CDATA_SECTION_NODE) {
+          result += `${indent}  <![CDATA[${child.textContent}]]>\n`
+        }
+      }
+      
+      result += `${indent}</${tagName}>\n`
+    }
+  }
+  
+  return result
 }
 
 // 格式化当前选中的代码
