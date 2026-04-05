@@ -55,9 +55,10 @@ public class PostStrategyFilter implements TianShuFilter {
                 if (trimmedBody.startsWith("{") || trimmedBody.startsWith("[")) {
                     // 处理 JSON
                     respDataMap = JSON.parseObject(trimmedBody, new TypeReference<Map<String, Object>>(){});
-                } else if (trimmedBody.startsWith("<")) {
-                    // 处理 XML (如 <xml><return_code>SUCCESS</return_code></xml>)
-                    respDataMap = XmlMapConverter.xmlToMap(trimmedBody);
+                } else if (XmlMapConverter.isXmlContent(trimmedBody)) {
+                    // 处理 XML（支持带长度前缀的报文，如：0150<xml>...</xml>）
+                    String xmlContent = XmlMapConverter.extractXmlContent(trimmedBody);
+                    respDataMap = XmlMapConverter.xmlToMap(xmlContent);
                 } else {
                     // 处理纯文本或其他异构格式（作为一个特殊字段塞进去，让脚本也能兜底处理）
                     respDataMap.put("rawText", trimmedBody);

@@ -9,6 +9,7 @@ import com.tianshu.router.core.chain.TianShuFilterChain;
 import com.tianshu.router.core.context.TianShuContext;
 import com.tianshu.router.core.context.TianShuContextHolder;
 import com.tianshu.router.core.utils.FreeMarkerRenderUtil;
+import com.tianshu.router.core.utils.XmlMapConverter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -54,11 +55,24 @@ public class ResponseRenderFilter implements TianShuFilter {
             } else {
                 // 如果没有配置后置策略，扩展池里没数据，我们就现场把 physicalRespBody 临时解析一下
                 String physicalResp = context.getPhysicalRespBody();
-                if (StringUtils.hasText(physicalResp) && physicalResp.trim().startsWith("{")) {
-                    finalDataModel = JSON.parseObject(physicalResp, new TypeReference<Map<String, Object>>(){});
-                } else if (StringUtils.hasText(physicalResp)) {
-                    // 应对极端的纯文本返回
-                    finalDataModel.put("raw_response", physicalResp);
+                if (StringUtils.hasText(physicalResp)) {
+                    String trimmedResp = physicalResp.trim();
+                    if (trimmedResp.startsWith("{") || trimmedResp.startsWith("[")) {
+                        // 处理 JSON 格式
+                        finalDataModel = JSON.parseObject(trimmedResp, new TypeReference<Map<String, Object>>(){});
+                    } else if (XmlMapConverter.isXmlContent(trimmedResp)) {
+                        // 处理 XML 格式（支持带长度前缀的报文，如：0150<xml>...</xml>）
+                        try {
+                            String xmlContent = XmlMapConverter.extractXmlContent(trimmedResp);
+                            finalDataModel = XmlMapConverter.xmlToMap(xmlContent);
+                        } catch (Exception e) {
+                            log.warn("[Response Render] XML 解析失败，降级为纯文本处理: {}", e.getMessage());
+                            finalDataModel.put("raw_response", physicalResp);
+                        }
+                    } else {
+                        // 应对极端的纯文本返回
+                        finalDataModel.put("raw_response", physicalResp);
+                    }
                 }
             }
 

@@ -126,4 +126,65 @@ public class XmlMapConverter {
             return textContent.toString();
         }
     }
+
+    /**
+     * 判断字符串是否包含 XML 内容
+     * 支持：直接以 < 开头，或带有数字长度前缀（如：0150<xml>...）
+     *
+     * @param content 待检测的字符串
+     * @return true 如果包含 XML 内容
+     */
+    public static boolean isXmlContent(String content) {
+        if (content == null || content.isEmpty()) {
+            return false;
+        }
+        
+        // 情况 1：直接以 < 开头
+        if (content.startsWith("<")) {
+            return true;
+        }
+        
+        // 情况 2：查找第一个 < 的位置，检查前面是否全是数字
+        int firstLtIndex = content.indexOf('<');
+        if (firstLtIndex > 0) {
+            String prefix = content.substring(0, firstLtIndex).trim();
+            // 如果前缀不为空且全部是数字，则认为是带长度前缀的 XML
+            if (!prefix.isEmpty() && prefix.matches("\\d+")) {
+                return true;
+            }
+        }
+        
+        return false;
+    }
+
+    /**
+     * 从可能带有长度前缀的字符串中提取纯 XML 内容
+     * 例如："0150<xml>...</xml>" -> "<xml>...</xml>"
+     *
+     * @param content 可能带有长度前缀的字符串
+     * @return 纯 XML 内容
+     */
+    public static String extractXmlContent(String content) {
+        if (content == null || content.isEmpty()) {
+            return content;
+        }
+        
+        // 如果直接以 < 开头，直接返回
+        if (content.startsWith("<")) {
+            return content;
+        }
+        
+        // 查找第一个 < 的位置
+        int firstLtIndex = content.indexOf('<');
+        if (firstLtIndex > 0) {
+            String prefix = content.substring(0, firstLtIndex).trim();
+            // 如果前缀全是数字，截取从 < 开始的内容
+            if (!prefix.isEmpty() && prefix.matches("\\d+")) {
+                return content.substring(firstLtIndex);
+            }
+        }
+        
+        // 其他情况直接返回原内容
+        return content;
+    }
 }
