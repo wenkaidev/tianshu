@@ -177,7 +177,7 @@ public class ConfigQueryService {
             
             for (Map<String, Object> item : chain) {
                 String strategyCode = (String) item.get("strategyCode");
-                String type = (String) item.get("type");
+                String type = (String) item.get("strategyType");
                 
                 if (strategyCode == null || type == null) {
                     continue;
