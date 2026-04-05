@@ -22,14 +22,6 @@
             </div>
 
             <div class="filter-item">
-              <span class="filter-label">项目隔离：</span>
-              <el-select v-model="selectedProject" placeholder="全部项目" size="small" style="width: 200px" @change="handleProjectChange">
-                <el-option label="全部项目" value="" />
-                <el-option v-for="proj in projectList" :key="proj" :label="proj" :value="proj" />
-              </el-select>
-            </div>
-
-            <div class="filter-item">
               <span class="filter-label">自动刷新：</span>
               <el-switch v-model="autoRefresh" active-text="开" inactive-text="关" size="small" @change="toggleAutoRefresh" />
               <span class="refresh-interval" v-if="autoRefresh">{{ refreshInterval }}s/次</span>
@@ -182,11 +174,6 @@ import SidebarMenu from '@/components/SidebarMenu.vue'
 const systemHeaderRef = ref(null)
 const loading = ref(false)
 
-// 当前项目编码
-const currentProjectCode = ref('')
-const selectedProject = ref('')
-const projectList = ref([])
-
 // 时间范围配置
 const timeRangeType = ref('5m')
 const autoRefresh = ref(true)
@@ -217,14 +204,6 @@ const latencyChartRef = ref(null)
 // 处理时间范围变化
 const handleTimeRangeChange = () => {
   console.log('切换时间范围:', timeRangeType.value)
-  loadAllData()
-}
-
-// 处理项目切换
-const handleProjectChange = (projectCode) => {
-  currentProjectCode.value = projectCode || ''
-  selectedProject.value = projectCode || ''
-  console.log('切换到项目:', currentProjectCode.value)
   loadAllData()
 }
 
@@ -276,16 +255,12 @@ const loadAllData = async () => {
 // 加载实时大盘数据
 const loadRealtimeDashboard = async () => {
   console.log('[Dashboard] 开始加载实时大盘数据，参数:', {
-    minutes: timeRangeType.value,
-    projectCode: currentProjectCode.value
+    minutes: timeRangeType.value
   })
   
   try {
     const params = {
       minutes: timeRangeType.value === '5m' ? 5 : timeRangeType.value === '30m' ? 30 : 60
-    }
-    if (currentProjectCode.value) {
-      params.projectCode = currentProjectCode.value
     }
     
     console.log('[Dashboard] 发送请求:', '/api/dashboard/realtime', params)
@@ -511,32 +486,11 @@ const renderLatencyChart = (timeseriesData) => {
   }
 }
 
-// 初始化项目列表
-const loadProjects = async () => {
-  try {
-    const response = await axios.get('/api/project/list')
-    if (response.data.code === 200) {
-      // 从返回的项目列表中提取项目编码
-      const projects = response.data.data || []
-      projectList.value = projects.map(p => p.projectCode).filter(code => code)
-    }
-  } catch (error) {
-    console.error('[Dashboard] 加载项目列表失败:', error)
-  }
-}
+
 
 // 初始化
 onMounted(() => {
   console.log('[Dashboard] 组件已挂载')
-  
-  // 获取项目列表
-  loadProjects()
-  
-  // 从 SystemHeader 获取当前项目编码
-  if (systemHeaderRef.value && systemHeaderRef.value.getCurrentProjectCode) {
-    currentProjectCode.value = systemHeaderRef.value.getCurrentProjectCode() || ''
-    selectedProject.value = currentProjectCode.value
-  }
   
   // 加载数据
   loadAllData()

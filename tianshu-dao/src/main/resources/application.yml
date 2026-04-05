@@ -19,14 +19,14 @@ spring:
       maximum-pool-size: 20
       # 连接超时时间 (毫秒)
       connection-timeout: 30000
-      # 空闲连接最大存活时间 (毫秒)
-      idle-timeout: 600000
-      # 连接最大生命周期 (毫秒)
-      max-lifetime: 1800000
+      # 空闲连接最大存活时间 (毫秒) - 5分钟
+      idle-timeout: 300000
+      # 连接最大生命周期 (毫秒) - 10分钟,必须小于 MySQL wait_timeout
+      max-lifetime: 600000
       # 连接测试查询
       connection-test-query: SELECT 1
       # 连接池名称
-      pool-name: TianShuHikariPool
+      pool-name: TianShuDaoHikariPool
 
 # MyBatis 配置
 mybatis:
