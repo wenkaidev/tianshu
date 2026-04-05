@@ -41,12 +41,19 @@ public class ConfigUpdateMessageListener implements MessageListener {
     @PostConstruct
     public void registerListener() {
         log.info("[TianShu Cache] 正在注册配置变更监听器，频道: {}", RedisKeyConst.TOPIC_CONFIG_UPDATE);
+        log.info("[TianShu Cache] 监听器容器状态: {}", listenerContainer.isRunning() ? "运行中" : "未运行");
+        
         listenerContainer.addMessageListener(this, new PatternTopic(RedisKeyConst.TOPIC_CONFIG_UPDATE));
+        
         log.info("[TianShu Cache] 配置变更监听器注册成功，开始监听频道: {}", RedisKeyConst.TOPIC_CONFIG_UPDATE);
     }
 
     @Override
     public void onMessage(Message message, byte[] pattern) {
+        log.info("[TianShu Cache] ========== onMessage 被调用 ==========");
+        log.info("[TianShu Cache] 消息频道: {}", new String(message.getChannel()));
+        log.info("[TianShu Cache] 消息模式: {}", pattern != null ? new String(pattern) : "null");
+        
         String msgBody = new String(message.getBody());
         log.info("[TianShu Cache] 收到配置变更广播：{}", msgBody);
         
