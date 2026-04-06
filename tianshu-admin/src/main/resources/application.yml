@@ -17,13 +17,20 @@ spring:
       minimum-idle: 5
       maximum-pool-size: 20
       connection-timeout: 30000
+      # 空闲连接最大存活时间 (毫秒) - 5分钟，必须小于 max-lifetime
       idle-timeout: 300000
-      max-lifetime: 1800000
+      # 连接最大生命周期 (毫秒) - 10分钟，必须小于 MySQL wait_timeout
+      # 建议设置为 MySQL wait_timeout 的 70%-80%
+      max-lifetime: 600000
+      # 连接测试查询 - 用于验证连接是否有效
       connection-test-query: SELECT 1
       pool-name: TianShuAdminHikariPool
-      # 启用连接测试，避免使用已关闭的连接
+      # 连接初始化 SQL
       connection-init-sql: SELECT 1
+      # 连接验证超时时间 (毫秒)
       validation-timeout: 5000
+      # 关键配置：启用空闲连接测试，定期检测并移除失效连接
+      keepalive-time: 30000
   
   data:
     redis:

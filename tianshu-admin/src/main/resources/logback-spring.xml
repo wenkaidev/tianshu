@@ -2,7 +2,7 @@
 <configuration scan="true" scanPeriod="60 seconds">
     
     <!-- 定义日志文件存储路径 -->
-    <property name="LOG_HOME" value="logs"/>
+    <property name="LOG_HOME" value="/apps/logs/tianshu-admin"/>
     <property name="APP_NAME" value="tianshu-admin"/>
     
     <!-- 控制台输出格式 -->
