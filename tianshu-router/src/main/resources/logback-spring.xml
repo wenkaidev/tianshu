@@ -14,9 +14,9 @@
     
     <!-- 应用日志文件（按天滚动） -->
     <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>logs/tianshu-router.log</file>
+        <file>/apps/logs/tianshu-router/tianshu-router.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-            <fileNamePattern>logs/tianshu-router.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <fileNamePattern>/apps/logs/tianshu-router/tianshu-router.%d{yyyy-MM-dd}.log</fileNamePattern>
             <maxHistory>30</maxHistory>
             <totalSizeCap>10GB</totalSizeCap>
         </rollingPolicy>
@@ -28,14 +28,14 @@
     
     <!-- 调试日志文件（单独存放） -->
     <appender name="DEBUG_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>logs/tianshu-router-debug.log</file>
+        <file>/apps/logs/tianshu-router/tianshu-router-debug.log</file>
         <filter class="ch.qos.logback.classic.filter.LevelFilter">
             <level>DEBUG</level>
             <onMatch>ACCEPT</onMatch>
             <onMismatch>DENY</onMismatch>
         </filter>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-            <fileNamePattern>logs/tianshu-router-debug.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <fileNamePattern>/apps/logs/tianshu-router/tianshu-router-debug.%d{yyyy-MM-dd}.log</fileNamePattern>
             <maxHistory>7</maxHistory>
         </rollingPolicy>
         <encoder>
@@ -46,12 +46,12 @@
     
     <!-- 错误日志文件（单独存放） -->
     <appender name="ERROR_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>logs/tianshu-router-error.log</file>
+        <file>/apps/logs/tianshu-router/tianshu-router-error.log</file>
         <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
             <level>ERROR</level>
         </filter>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-            <fileNamePattern>logs/tianshu-router-error.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <fileNamePattern>/apps/logs/tianshu-router/tianshu-router-error.%d{yyyy-MM-dd}.log</fileNamePattern>
             <maxHistory>30</maxHistory>
         </rollingPolicy>
         <encoder>
