@@ -1,5 +1,6 @@
 package com.tianshu.router.core.context;
 
+import com.tianshu.common.enums.TianShuStatusEnum;
 import com.tianshu.common.model.LogicalApiConfig;
 import com.tianshu.common.model.PhysicalApiConfig;
 import com.tianshu.common.model.RouteMappingConfig;
@@ -54,7 +55,7 @@ public class TianShuContext {
     // 区块 4：执行状态与度量指标 (对应 t_tianshu_transaction_log 的结果字段)
     // 填充时机：Engine 的 catch 块 & ProtocolInvoker & RedisCacheFilter
     // =====================================================================
-    private String statusCode; // 最终状态
+    private String statusCode = TianShuStatusEnum.SUCCESS.getCode(); // 最终状态
     private String errorMsg;             // 异常堆栈或错误描述 (限长 2000)
     private long physicalCostTime = 0;   // 真实网络外呼耗时 (毫秒)
 

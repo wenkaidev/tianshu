@@ -12,14 +12,14 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 🌟 天枢 - HTTP/HTTPS 协议外呼执行器
+ * 天枢 - HTTP/HTTPS 协议外呼执行器
  * 核心特性：基于 OkHttp 的全局连接池复用 + 动态接口级超时覆盖
  */
 @Slf4j
 @Component
 public class HttpProtocolInvoker extends AbstractProtocolInvoker {
 
-    // 1. 全局唯一的重量级 OkHttp 客户端 (自带连接池，绝对不能每次请求都 new！)
+    // 1. 全局唯一的重量级 OkHttp 客户端 (自带连接池)
     private final OkHttpClient defaultHttpClient;
 
     public HttpProtocolInvoker() {
@@ -27,7 +27,7 @@ public class HttpProtocolInvoker extends AbstractProtocolInvoker {
         this.defaultHttpClient = new OkHttpClient.Builder()
                 // 默认连接超时时间（握手超时，通常设短一点，如 3秒）
                 .connectTimeout(3, TimeUnit.SECONDS)
-                // 🌟 网关核心：配置全局连接池 (最大空闲连接 200 个，保活 5 分钟)
+                // 天枢核心：配置全局连接池 (最大空闲连接 200 个，保活 5 分钟)
                 .connectionPool(new ConnectionPool(200, 5, TimeUnit.MINUTES))
                 // 禁用重定向，网关应将重定向报文原样透传给前端，而不是自己去追
                 .followRedirects(false)
@@ -52,7 +52,7 @@ public class HttpProtocolInvoker extends AbstractProtocolInvoker {
         String method = context.getRequestMethod().toUpperCase();
 
         // ==========================================
-        // 🌟 核心调优：动态超时时间与连接池复用
+        // 核心调优：动态超时时间与连接池复用
         // ==========================================
         // 注意：我们通过 defaultHttpClient.newBuilder() 创建了一个浅拷贝的 client。
         // 它与 defaultHttpClient 共享底层的 ConnectionPool，但拥有独立的读写超时时间！
@@ -63,7 +63,7 @@ public class HttpProtocolInvoker extends AbstractProtocolInvoker {
                 .build();
 
         // ==========================================
-        // 🌟 组装 HTTP 请求报文
+        // 组装 HTTP 请求报文
         // ==========================================
         Request.Builder requestBuilder = new Request.Builder().url(url);
 
@@ -98,7 +98,7 @@ public class HttpProtocolInvoker extends AbstractProtocolInvoker {
         }
 
         // ==========================================
-        // 🌟 发起真实的网络 I/O (同步阻塞，线程挂起)
+        // 发起真实的网络 I/O (同步阻塞，线程挂起)
         // ==========================================
         Request okHttpRequest = requestBuilder.build();
         try (Response okHttpResponse = dynamicClient.newCall(okHttpRequest).execute()) {
