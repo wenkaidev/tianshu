@@ -100,7 +100,7 @@ public class CustomProtocolInvoker extends AbstractProtocolInvoker implements Ap
             return result == null ? "" : String.valueOf(result);
 
         } catch (InvocationTargetException e) {
-            // ⚠️ 致命避坑：反射调用的方法如果抛出异常，会被包装成 InvocationTargetException。
+            // 避坑：反射调用的方法如果抛出异常，会被包装成 InvocationTargetException。
             // 必须把包裹的真实异常（比如 SocketTimeoutException）扒出来再往上抛，
             // 否则父类 AbstractProtocolInvoker 将无法正确捕获并翻译状态码！
             Throwable realException = e.getTargetException();

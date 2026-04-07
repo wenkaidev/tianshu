@@ -11,11 +11,10 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
-import java.net.SocketTimeoutException;
 import java.nio.charset.Charset;
 
 /**
- * 天枢 - TCP 协议外呼执行器 (金融/银联专供版)
+ * 天枢 - TCP 协议外呼执行器
  * 核心特性：处理 TCP 粘包/半包、动态字符集转换(GBK/UTF-8)、长度域封包与拆包
  */
 @Slf4j
@@ -29,7 +28,6 @@ public class TcpProtocolInvoker extends AbstractProtocolInvoker {
 
     @Override
     public String formatTargetInfo(PhysicalApiConfig physicalApi) {
-        // 利用你新增的数据库字段！
         return ProtocolTypeEnum.TCP.getCode() + " " + physicalApi.getTargetIp() + ":" + physicalApi.getTargetPort();
     }
 
@@ -55,7 +53,7 @@ public class TcpProtocolInvoker extends AbstractProtocolInvoker {
         }
 
         // ==========================================
-        // 发起 TCP短连接 (短连接是金融老系统的标配)
+        // 发起 TCP短连接
         // ==========================================
         try (Socket socket = new Socket()) {
 
@@ -107,7 +105,7 @@ public class TcpProtocolInvoker extends AbstractProtocolInvoker {
                 throw new IllegalStateException("读取到异常的 TCP 响应长度: " + respPacketLength);
             }
 
-            // 3. 🌟 完美处理“半包”：必须 readFully 保证把指定的字节数读完
+            // 3. 处理“半包”：必须 readFully 保证把指定的字节数读完
             byte[] respPayloadBytes = new byte[respPayloadLength];
             in.readFully(respPayloadBytes);
 
