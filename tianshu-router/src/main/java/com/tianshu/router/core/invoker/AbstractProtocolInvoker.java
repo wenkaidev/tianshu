@@ -8,14 +8,14 @@ import org.springframework.util.StringUtils;
 import java.net.SocketTimeoutException;
 
 /**
- * 🌟 天枢 - 物理调用协议抽象基类 (模板方法模式)
+ * 天枢 - 物理调用协议抽象基类 (模板方法模式)
  * 职责：统一处理外呼前置校验、超时获取、日志打印、底层异常拦截与翻译
  */
 @Slf4j
 public abstract class AbstractProtocolInvoker implements IProtocolInvoker {
 
     /**
-     * ⚡️ 模板方法：被 ProtocolRouteFilter 直接调用。
+     * 模板方法：被 ProtocolRouteFilter 直接调用。
      * 加 final 修饰，禁止子类重写这个执行骨架！
      */
     @Override
@@ -32,13 +32,13 @@ public abstract class AbstractProtocolInvoker implements IProtocolInvoker {
 
         // 1. 🌟 优化：利用多态，打印各自协议特有的目标描述
         String targetInfo = formatTargetInfo(physicalApi);
-        log.info("[Protocol Route]🚀开始发起物理外呼, 协议: {}, 目标: {}", supportProtocol(), targetInfo);
+        log.info("[Protocol Route]开始发起物理外呼, 协议: {}, 目标: {}", supportProtocol(), targetInfo);
         if (log.isTraceEnabled()) {
             log.trace("[Protocol Invoker] 发送报文内容:\n{}", reqBody);
         }
 
         try {
-            // 2. 🌟 核心：调用子类具体实现的物理外呼逻辑
+            // 2. 核心：调用子类具体实现的物理外呼逻辑
             String respBody = doInvoke(context, physicalApi, reqBody, timeout);
 
             // 3. 统一处理成功响应后的日志

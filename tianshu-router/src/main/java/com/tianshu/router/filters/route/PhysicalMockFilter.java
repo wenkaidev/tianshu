@@ -51,7 +51,7 @@ public class PhysicalMockFilter implements TianShuFilter {
 
             log.info("[TianShu Mock] 命中物理层挡板, PhysicalApiId: {}, 跳过真实网络调用", physicalApi.getPhysicalCode());
 
-            // ⚠️ 注意：这里不需要显式 return 打断责任链！
+            // 这里不需要显式 return 打断责任链！
             // 因为接下来的 ProtocolRouteFilter会感知到 physicalRespBody 已经有值了，从而主动放弃发起真实 HTTP 请求。
         }
 

@@ -60,14 +60,16 @@
             <el-divider></el-divider>
             
             <h3>系统简介</h3>
-            <p>天枢系统是一个强大的 API 网关管理平台，提供以下核心功能:</p>
+            <p>天枢（TianShu）是一款金融级高可用 API 网关管理平台，基于全异步非阻塞架构设计，提供极简的路由编排、动态脚本清洗与秒级可观测性能力。</p>
+            <p>作为微服务架构的统一流量入口，天枢网关具备以下核心优势：</p>
             <ul>
-              <li>项目管理 - 管理不同的业务项目</li>
-              <li>逻辑接口 - 定义和管理逻辑层接口</li>
-              <li>物理接口 - 配置实际的下游服务接口</li>
-              <li>策略模板 - Groovy 脚本驱动的策略编排</li>
-              <li>路由映射 - 灵活的路由和策略链配置</li>
-              <li>交易日志 - 完整的链路追踪和监控</li>
+              <li><strong>多协议适配</strong> - 原生支持 HTTP/HTTPS、TCP Socket 透传，无缝对接 Spring Cloud (Nacos) 微服务体系</li>
+              <li><strong>动态路由编排</strong> - 基于报文内容的智能条件路由，支持逻辑接口到物理接口的灵活映射与优先级调度</li>
+              <li><strong>Groovy 沙箱引擎</strong> - 内置 AST 白名单安全沙箱，支持热插拔的 Pre/Post 拦截脚本，实现鉴权、验签、脱敏、报文篡改等复杂业务逻辑</li>
+              <li><strong>异构报文转换</strong> - 自动抹平 XML/JSON 报文差异，统一降维为 Map 处理；基于 FreeMarker 模板按需组装定制化响应</li>
+              <li><strong>金融级高可用</strong> - 支持逻辑层与物理层双重 Mock 挡板、幂等防重放、动态重试机制及全息调用链路追踪</li>
+              <li><strong>实时监控大盘</strong> - 基于 Redis Pipeline 毫秒级时间分片聚合，无需额外部署 Prometheus/ClickHouse，即可实现实时 QPS、P99 耗时、全局成功率监控</li>
+              <li><strong>极致性能表现</strong> - 单节点轻松支撑数万并发（QPS 30k+），万级并发下监控埋点对系统耗时的影响不足 2ms</li>
             </ul>
           </div>
         </el-card>

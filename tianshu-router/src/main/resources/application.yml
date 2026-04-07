@@ -49,5 +49,22 @@ tianshu:
       queue-capacity: 2048
       keep-alive-seconds: 60
     
-    # Admin RPC URL
-    admin-rpc-url: http://localhost:8080
+  sentinel:
+    # 物理接口熔断降级规则列表
+    degrade-rules:
+      # 规则 1：微信支付通道 (按异常比例熔断)
+      - resource: PHYSICAL_PHY_WX_PAY
+        grade: 1                 # 1 代表异常比例 (ERROR_RATIO)
+        count: 0.5               # 异常率阈值 50%
+        timeWindow: 30           # 熔断惩罚时长 30 秒
+        minRequestAmount: 10     # 至少达到 10 个请求才开始统计
+        statIntervalMs: 60000    # 统计时间窗口 1 分钟 (60000 毫秒)
+
+      # 规则 2：银行专线通道 (按慢调用比例熔断)
+      - resource: PHYSICAL_PHY_BANK_TCP
+        grade: 0                 # 0 代表慢调用比例 (SLOW_REQUEST_RATIO)
+        count: 30000              # 慢调用界限：RT > 30000ms 就算慢调用
+        slowRatioThreshold: 0.8  # 慢调用比例阈值 80%
+        timeWindow: 10           # 熔断惩罚时长 10 秒
+        minRequestAmount: 5
+        statIntervalMs: 10000
