@@ -37,9 +37,7 @@ public class ProtocolRouteFilter implements TianShuFilter {
     public void doFilter(TianShuFilterChain chain) {
         TianShuContext context = TianShuContextHolder.getContext();
 
-        // ==========================================
         // 检查是否已被 Mock 或 Cache 截胡
-        // ==========================================
         if (StringUtils.hasText(context.getPhysicalRespBody())) {
             log.debug("[Protocol Route] 检测到 physicalRespBody 已就绪 (Mock或缓存命中)，跳过真实外呼网络 I/O");
             chain.doFilter();
@@ -52,9 +50,7 @@ public class ProtocolRouteFilter implements TianShuFilter {
             return; // 强行打断
         }
 
-        // ==========================================
         // 获取对应协议的 Invoker 发起调用
-        // ==========================================
         String protocol = physicalApi.getProtocolType(); // 如 "HTTP"
         long startTime = System.currentTimeMillis();
 
@@ -62,7 +58,7 @@ public class ProtocolRouteFilter implements TianShuFilter {
             // 1. 从工厂拿到针对当前协议的“武器”
             IProtocolInvoker invoker = invokerFactory.getInvoker(protocol);
 
-            // 2. 发起真实网络请求 (这里会发生真正的网络阻塞或异步等待)
+            // 2. 发起真实网络请求
             String physicalRespBody = invoker.invoke(context);
 
             // 3. 将下游返回的真实报文存入上下文

@@ -44,7 +44,7 @@ public class GlobalLogInitFilter implements TianShuFilter {
 
         try {
             // 打印网关的第一条正式日志！(这行日志会自动带上 MDC 里的 traceId)
-            log.info("[TianShu Gateway] 🚀 请求进入责任链, Path: {}",context.getRequestPath());
+            log.info("[TianShu Gateway]请求进入责任链, Path: {}",context.getRequestPath());
 
             // 4. 核心：放行！把接力棒交给下一个 Filter（如 LogicalRouteMatchFilter）
             chain.doFilter();

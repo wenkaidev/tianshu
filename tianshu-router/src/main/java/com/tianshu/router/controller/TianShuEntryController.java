@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * 天枢网关 - 全局唯一流量入口
+ * 天枢 - 全局唯一流量入口
  * 拦截所有 HTTP 请求，统一交给 TianShuEngine 处理
  */
 @Slf4j

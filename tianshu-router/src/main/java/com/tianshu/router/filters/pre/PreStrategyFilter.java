@@ -42,9 +42,7 @@ public class PreStrategyFilter implements TianShuFilter {
             return;
         }
 
-        // ==========================================
         // 核心动作：构建 Groovy 沙箱的执行环境
-        // ==========================================
         Map<String, Object> scriptEnv = new HashMap<>();
 
         // 直接把上一关 (PayloadParseFilter) 已经解析好并塞满数据的 BusinessData 的内存引用传进去！
@@ -54,9 +52,7 @@ public class PreStrategyFilter implements TianShuFilter {
         // 顺便暴露 Header，方便脚本做类似 headers.get("token") 的鉴权校验
         scriptEnv.put("headers", context.getRequestHeaders());
 
-        // ==========================================
         // 依次执行前置策略脚本
-        // ==========================================
         for (StrategyConfig strategy : preStrategies) {
             try {
                 log.debug("[PreStrategy] 开始执行前置脚本: {}", strategy.getStrategyName());

@@ -27,14 +27,14 @@ public class FreeMarkerRenderUtil {
     static {
         FREEMARKER_CFG = new Configuration(Configuration.VERSION_2_3_32);
         FREEMARKER_CFG.setDefaultEncoding("UTF-8");
-        // ⚠️ 极其关键的一步：关闭数字的千分位格式化！
+        // 极其关键的一步：关闭数字的千分位格式化！
         // 否则你的订单号 12345678 会被渲染成 12,345,678，发给下游直接报错！
         FREEMARKER_CFG.setNumberFormat("computer");
         FREEMARKER_CFG.setLogTemplateExceptions(false); // 交给业务层打日志
     }
 
     /**
-     * ⚡️ 极速渲染方法
+     * 极速渲染方法
      * @param templateStr 数据库里配的模板字符串，如 {"userId": "${userId}", "amt": ${amount}}
      * @param dataModel 提供给模板的数据模型 (通常就是 BusinessData)
      * @return 渲染后的最终报文

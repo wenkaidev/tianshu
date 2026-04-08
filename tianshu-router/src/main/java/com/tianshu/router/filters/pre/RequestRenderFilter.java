@@ -37,9 +37,7 @@ public class RequestRenderFilter implements TianShuFilter {
         try {
             String requestTemplate = physicalApi.getRequestTemplate();
 
-            // ==========================================
-            // 🌟 分支 A：开启了 FreeMarker 模板渲染
-            // ==========================================
+            // 分支 A：开启了 FreeMarker 模板渲染
             if (requestTemplate != null && !requestTemplate.trim().isEmpty()) {
                 log.debug("[Request Render] 触发 FreeMarker 模板渲染");
 
@@ -49,9 +47,8 @@ public class RequestRenderFilter implements TianShuFilter {
                 // 存入 Context，这就是马上要发给下游的真实报文！
                 context.setPhysicalReqBody(renderedBody);
             }
-            // ==========================================
-            // 🌟 分支 B：智能兜底 (没有配置模板，直接全量透传)
-            // ==========================================
+
+            // 分支 B：智能兜底 (没有配置模板，直接全量透传)
             else {
                 log.debug("[Request Render] 未配置模板，执行 JSON 序列化兜底");
 
@@ -64,16 +61,14 @@ public class RequestRenderFilter implements TianShuFilter {
                 }
             }
 
-            // 完美通关，前往真正的外呼枢纽！
+            // 通关，前往真正的外呼枢纽！
             chain.doFilter();
 
         } catch (Exception e) {
             // 渲染报错（比如模板里写了 ${amount}，但前端压根没传这个字段，导致 FreeMarker 报 Null）
             context.markError(TianShuStatusEnum.ERROR.getCode(),"组装发往下游的报文失败: " + e.getMessage());
             log.error("[Request Render] 报文渲染致命错误, ApiCode: {}", context.getLogicalApiConfig().getLogicalCode(), e);
-
             // 中断责任链，这烂摊子绝对不能发给下游！
-            return;
         }
     }
 }

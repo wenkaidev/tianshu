@@ -14,7 +14,7 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.LongAdder;
 
 /**
- * 🌟 天枢 - 基于 Redis 的极致性能监控打点器
+ * 天枢 - 基于 Redis 的极致性能监控打点器
  */
 @Slf4j
 @Component
@@ -22,7 +22,7 @@ public class RedisMetricsReporter {
 
     private final StringRedisTemplate redisTemplate;
 
-    // 🌟 内存蓄水池：使用 LongAdder 在极高并发下规避 CAS 冲突
+    // 内存蓄水池：使用 LongAdder 在极高并发下规避 CAS 冲突
     // Key: "yyyyMMddHHmm:apiCode:metricType"
     private ConcurrentHashMap<String, LongAdder> localBuffer = new ConcurrentHashMap<>();
 
@@ -58,7 +58,7 @@ public class RedisMetricsReporter {
     }
 
     /**
-     * 🌟 异步刷盘引擎：每 3 秒执行一次，将内存数据打包送入 Redis
+     * 异步刷盘引擎：每 3 秒执行一次，将内存数据打包送入 Redis
      */
     @PostConstruct
     public void startFlushTask() {
@@ -88,7 +88,7 @@ public class RedisMetricsReporter {
                             // 执行 HINCRBY
                             connection.hIncrBy(rawKey, rawHashKey, val);
 
-                            // 顺手续期 TTL 为 25 小时 (90000秒)
+                            // 续期 TTL 为 25 小时 (90000秒)
                             connection.expire(rawKey, 90000);
                         }
                     }

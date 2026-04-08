@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 🌟 天枢网关 - 后置策略过滤器 (金融级防篡改 & 多协议适配版)
+ * 天枢 - 后置策略过滤器 (防篡改 & 多协议适配)
  */
 @Slf4j
 @Component

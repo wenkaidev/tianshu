@@ -59,7 +59,7 @@ public class XmlMapConverter {
                 // 通常最外层是 <xml>...</xml>，我们直接取它的子节点塞进 Map
                 resultMap.put(rootNode.getNodeName(), parseNode(rootNode));
 
-                // 💡 针对微信支付等扁平 XML 的优化：如果根节点叫 xml，直接返回其内部的 Map
+                // 针对微信支付等扁平 XML 的优化：如果根节点叫 xml，直接返回其内部的 Map
                 Object rootContent = resultMap.get(rootNode.getNodeName());
                 if (rootContent instanceof Map && "xml".equalsIgnoreCase(rootNode.getNodeName())) {
                     return (Map<String, Object>) rootContent;
@@ -75,7 +75,7 @@ public class XmlMapConverter {
     }
 
     /**
-     * 🧠 核心递归解析引擎
+     * 核心递归解析引擎
      */
     private static Object parseNode(Node node) {
         Map<String, Object> map = new HashMap<>();
@@ -93,7 +93,7 @@ public class XmlMapConverter {
                 String childName = child.getNodeName();
                 Object childContent = parseNode(child);
 
-                // 💡 高阶处理：如果 XML 中存在同名兄弟节点，自动转为 List (如 多个 <item> 标签)
+                // 高阶处理：如果 XML 中存在同名兄弟节点，自动转为 List (如 多个 <item> 标签)
                 if (map.containsKey(childName)) {
                     Object existingValue = map.get(childName);
                     if (existingValue instanceof java.util.List) {

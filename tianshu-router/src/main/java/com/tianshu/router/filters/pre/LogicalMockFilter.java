@@ -1,5 +1,6 @@
 package com.tianshu.router.filters.pre;
 
+import com.tianshu.common.enums.TianShuStatusEnum;
 import com.tianshu.common.model.LogicalApiConfig;
 import com.tianshu.router.core.chain.TianShuFilter;
 import com.tianshu.router.core.chain.TianShuFilterChain;
@@ -42,12 +43,12 @@ public class LogicalMockFilter implements TianShuFilter {
             // a. 提取后台配置的 Mock JSON 字符串
             String mockResponse = logicalApi.getMockResponse();
 
-            // b. 🌟 直接一步到位，将 Mock 数据作为最终报文塞给平台响应！
+            // b. 直接一步到位，将 Mock 数据作为最终报文塞给平台响应！
             // (因为逻辑层 Mock 模拟的是整个接口的最终返回，所以连后面的 ResponseRenderFilter 都不需要走了)
             context.setPlatformRespBody(StringUtils.hasText(mockResponse) ? mockResponse : "{\"code\":\"200\",\"msg\":\"Default Logical Mock\"}");
 
             // c. 标记最终状态，供日志组件和外部统计大盘使用
-            context.setStatusCode("MOCK");
+            context.setStatusCode(TianShuStatusEnum.MOCK.getCode());
             context.setPhysicalCostTime(0); // 没有发生网络外呼，耗时为 0
 
             log.info("[TianShu Mock] 命中逻辑层挡板, ApiCode: {}, 责任链提前终止", logicalApi.getLogicalCode());

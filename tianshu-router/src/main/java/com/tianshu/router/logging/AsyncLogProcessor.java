@@ -14,7 +14,7 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 
 /**
- * 🌟 天枢网关 - 全息日志异步缓冲池与批处理调度器
+ * 天枢 - 全息日志异步缓冲池与批处理调度器
  * 职责：非阻塞接收网关日志 -> 内存暂存 -> 定时/定量批量刷入数据库 -> 优雅停机兜底
  */
 @Slf4j
@@ -79,7 +79,7 @@ public class AsyncLogProcessor {
      */
     @PreDestroy
     public void onShutdown() {
-        log.info("[TianShu Log] ⚠️ 网关收到停机指令，正在将缓冲池中剩余的 {} 条日志强行刷入数据库...", buffer.size());
+        log.info("[TianShu Log]网关收到停机指令，正在将缓冲池中剩余的 {} 条日志强行刷入数据库...", buffer.size());
 
         while (!buffer.isEmpty()) {
             List<TransactionLog> batchList = new ArrayList<>(BATCH_SIZE);
@@ -87,6 +87,6 @@ public class AsyncLogProcessor {
             executeBatchInsert(batchList);
         }
 
-        log.info("[TianShu Log] ✅ 停机日志刷新完成，允许安全退出！");
+        log.info("[TianShu Log]停机日志刷新完成，允许安全退出！");
     }
 }
