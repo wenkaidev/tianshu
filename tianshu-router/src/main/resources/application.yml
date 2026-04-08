@@ -7,9 +7,9 @@ spring:
   
   # 数据源配置
   datasource:
-    url: jdbc:mysql://36.151.148.182:3306/tianshu?useSSL=false&serverTimezone=UTC&characterEncoding=utf8&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://localhost:3306/tianshu?useSSL=false&serverTimezone=UTC&characterEncoding=utf8&allowPublicKeyRetrieval=true
     username: root
-    password: zwk0408.
+    password: your_password
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       minimum-idle: 5
@@ -21,7 +21,7 @@ spring:
   # Redis 配置
   data:
     redis:
-      host: 36.151.148.182
+      host: localhost
       port: 6379
       password: 123456
       database: 0
