@@ -1,4 +1,4 @@
-# TianShu API Gateway (天枢网关)
+# TianShu (外部系统集成中枢)
 
 > **天枢（TianShu）——北斗七星之首，司北半球星空之导航。**
 
