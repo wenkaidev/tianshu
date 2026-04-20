@@ -19,6 +19,160 @@ Groovy 脚本动态处理报文转换、字段映射、业务校验，无需修�
 
 ---
 
+## 📦 项目结构
+
+```
+tianshu/
+├── tianshu-admin/         # Spring Boot 后端管理模块（配置管理、接口编排）
+├── tianshu-common/        # 公共模块（通用工具、常量、数据模型）
+├── tianshu-dao/           # 数据访问层（Entity、Mapper、MyBatis 配置）
+├── tianshu-router/        # API 网关路由模块（请求转发、策略执行）
+└── tianshu-ui/            # Vue 3 前端界面
+```
+
+---
+
+## 🌐 在线演示 (Live Demo)
+
+您可以通过以下地址在线体验天枢网关系统：
+
+- **演示地址**: http://www.tianshudev.cn
+- **用户名**: `tianshu`
+- **密码**: `tianshu`
+
+> ⚠️ **注意**: 演示环境为公共测试环境，请勿存储敏感数据。数据可能会定期清理。
+
+---
+
+## 🚀 快速开始 (Quick Start)
+
+### 1. 环境准备
+
+- JDK 17+
+- Maven 3.6+
+- Node.js 18+
+- MySQL 8.X
+- Redis 5.0+
+
+### 2. 初始化数据库
+
+执行项目中提供的 SQL 脚本初始化天枢的规则数据库：
+
+```bash
+mysql -u root -p tianshu < sql/init.sql
+```
+
+### 3. 修改配置
+
+修改 `tianshu-admin/src/main/resources/application.yml` 中的数据源与 Redis 配置：
+
+```yaml
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/tianshu?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    password: your_password
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: your_redis_password
+```
+
+### 4. 编译后端项目
+
+在项目根目录执行：
+
+```bash
+mvn clean install
+```
+
+### 5. 启动后端服务
+
+**启动 Admin 管理模块：**
+
+```bash
+cd tianshu-admin
+mvn spring-boot:run
+```
+
+Admin 服务将在 http://localhost:8080 启动
+
+**启动 Router 网关模块：**
+
+```bash
+cd tianshu-router
+mvn spring-boot:run
+```
+
+Router 服务将在 http://localhost:8081 启动
+
+> **注意：** Router 模块需要 Redis 服务支持，请确保 Redis 已启动
+
+### 6. 启动前端服务
+
+```bash
+cd tianshu-ui
+npm install
+npm run dev
+```
+
+前端服务将在 http://localhost:3000 启动
+
+---
+
+## 💡 极简使用示例 (Usage Example)
+
+体验天枢网关强大的**"一转多动态路由"与"报文篡改"**能力：
+
+### 1. 发起请求 (模拟前端发起统一创单)
+
+```bash
+curl -X POST http://127.0.0.1:8081/api/v1/pay/create \
+  -H "Content-Type: application/json" \
+  -H "X-B3-TraceId: uubopi3i" \
+  -H "X-Request-Id: um33764f" \
+  -H "X-Api-Code: LOGICAL_PAY_CREATE" \
+  -d '{"pay_channel": "WXPAY", "order_id": "TS2026040401", "amount": 998}'
+```
+
+**关键请求头说明：**
+
+| Header | 值 | 作用 |
+|--------|-----|------|
+| `X-B3-TraceId` | `uubopi3i` | **链路追踪 ID**：用于全链路日志关联，支持从上游系统透传或网关自动生成 |
+| `X-Request-Id` | `um33764f` | **幂等校验 ID**：强制要求，基于 Redis SETNX 实现 5 分钟窗口期防重放保护 |
+| `X-Api-Code` | `LOGICAL_PAY_CREATE` | **逻辑接口编码**：网关根据此编码 O(1) 查询本地缓存，匹配对应的物理接口与路由规则 |
+
+> **注意：** 网关服务运行在 `8081` 端口（Router 模块），而非 Admin 管理端的 `8080` 端口
+
+### 2. 网关内部发生的魔法
+
+- **路由匹配**：提取 `X-Api-Code`，从 JVM 本地缓存 O(1) 查询配置，执行 Groovy 脚本动态匹配到微信物理通道
+- **幂等校验**：基于 `X-Request-Id` 进行 Redis SETNX 原子操作，拦截重复提交请求
+- **前置脚本**：Groovy 沙箱动态生成防篡改 MD5 签名并塞入 BusinessData 上下文
+- **请求渲染**：基于 FreeMarker 模板将内部 JSON 转换为下游需要的臃肿 XML 报文
+- **网络外呼**：通过 OkHttp 连接池发起真实 HTTP 请求，Sentinel 熔断保护实时监测
+- **后置脚本**：将下游返回的 XML 解析为 Map，执行脱敏、数据提取等清洗逻辑
+- **响应渲染**：基于 FreeMarker 模板将纯净的 `${prepay_id!}` 组装为优美的 JSON 返回
+- **异步日志**：全息日志非阻塞投递至 ArrayBlockingQueue，定时批量写入 MySQL
+- **监控打点**：LongAdder 内存蓄水池累加 QPS/耗时指标，每 3 秒通过 Redis Pipeline 刷盘
+
+### 3. 最终收到响应
+
+```
+{
+  "gateway_code": 200,
+  "msg": "微信创单成功",
+  "trade_data": {
+    "channel": "WeChat",
+    "prepay_id": "wx201410272009395522657a690389285100"
+  }
+}
+```
+
+---
+
 ## 💡 解决什么问题
 
 ### 🏗️ 终结“烟囱式”外部对接
@@ -181,148 +335,6 @@ LongAdder 内存蓄水池规避 CAS 冲突，每 3 秒通过 executePipelined �
 #### 14. RedisCachePostFilter (Order: 130)
 - 将响应结果写入 Redis 缓存
 - 设置 TTL，加速后续相同请求
-
----
-
-## 📦 项目结构
-
-```
-tianshu/
-├── tianshu-admin/         # Spring Boot 后端管理模块（配置管理、接口编排）
-├── tianshu-common/        # 公共模块（通用工具、常量、数据模型）
-├── tianshu-dao/           # 数据访问层（Entity、Mapper、MyBatis 配置）
-├── tianshu-router/        # API 网关路由模块（请求转发、策略执行）
-└── tianshu-ui/            # Vue 3 前端界面
-```
-
----
-
-## 🚀 快速开始 (Quick Start)
-
-### 1. 环境准备
-
-- JDK 17+
-- Maven 3.6+
-- Node.js 18+
-- MySQL 8.X
-- Redis 5.0+
-
-### 2. 初始化数据库
-
-执行项目中提供的 SQL 脚本初始化天枢的规则数据库：
-
-```bash
-mysql -u root -p tianshu < script/tianshu_schema_data.sql
-```
-
-### 3. 修改配置
-
-修改 `tianshu-admin/src/main/resources/application.yml` 中的数据源与 Redis 配置：
-
-```yaml
-spring:
-  datasource:
-    url: jdbc:mysql://localhost:3306/tianshu?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
-    username: root
-    password: your_password
-  data:
-    redis:
-      host: localhost
-      port: 6379
-      password: your_redis_password
-```
-
-### 4. 编译后端项目
-
-在项目根目录执行：
-
-```bash
-mvn clean install
-```
-
-### 5. 启动后端服务
-
-**启动 Admin 管理模块：**
-
-```bash
-cd tianshu-admin
-mvn spring-boot:run
-```
-
-Admin 服务将在 http://localhost:8080 启动
-
-**启动 Router 网关模块：**
-
-```bash
-cd tianshu-router
-mvn spring-boot:run
-```
-
-Router 服务将在 http://localhost:8081 启动
-
-> **注意：** Router 模块需要 Redis 服务支持，请确保 Redis 已启动
-
-### 6. 启动前端服务
-
-```bash
-cd tianshu-ui
-npm install
-npm run dev
-```
-
-前端服务将在 http://localhost:3000 启动
-
----
-
-## 💡 极简使用示例 (Usage Example)
-
-体验天枢网关强大的**"一转多动态路由"与"报文篡改"**能力：
-
-### 1. 发起请求 (模拟前端发起统一创单)
-
-```bash
-curl -X POST http://127.0.0.1:8081/api/v1/pay/create \
-  -H "Content-Type: application/json" \
-  -H "X-B3-TraceId: uubopi3i" \
-  -H "X-Request-Id: um33764f" \
-  -H "X-Api-Code: LOGICAL_PAY_CREATE" \
-  -d '{"pay_channel": "WXPAY", "order_id": "TS2026040401", "amount": 998}'
-```
-
-**关键请求头说明：**
-
-| Header | 值 | 作用 |
-|--------|-----|------|
-| `X-B3-TraceId` | `uubopi3i` | **链路追踪 ID**：用于全链路日志关联，支持从上游系统透传或网关自动生成 |
-| `X-Request-Id` | `um33764f` | **幂等校验 ID**：强制要求，基于 Redis SETNX 实现 5 分钟窗口期防重放保护 |
-| `X-Api-Code` | `LOGICAL_PAY_CREATE` | **逻辑接口编码**：网关根据此编码 O(1) 查询本地缓存，匹配对应的物理接口与路由规则 |
-
-> **注意：** 网关服务运行在 `8081` 端口（Router 模块），而非 Admin 管理端的 `8080` 端口
-
-### 2. 网关内部发生的魔法
-
-- **路由匹配**：提取 `X-Api-Code`，从 JVM 本地缓存 O(1) 查询配置，执行 Groovy 脚本动态匹配到微信物理通道
-- **幂等校验**：基于 `X-Request-Id` 进行 Redis SETNX 原子操作，拦截重复提交请求
-- **前置脚本**：Groovy 沙箱动态生成防篡改 MD5 签名并塞入 BusinessData 上下文
-- **请求渲染**：基于 FreeMarker 模板将内部 JSON 转换为下游需要的臃肿 XML 报文
-- **网络外呼**：通过 OkHttp 连接池发起真实 HTTP 请求，Sentinel 熔断保护实时监测
-- **后置脚本**：将下游返回的 XML 解析为 Map，执行脱敏、数据提取等清洗逻辑
-- **响应渲染**：基于 FreeMarker 模板将纯净的 `${prepay_id!}` 组装为优美的 JSON 返回
-- **异步日志**：全息日志非阻塞投递至 ArrayBlockingQueue，定时批量写入 MySQL
-- **监控打点**：LongAdder 内存蓄水池累加 QPS/耗时指标，每 3 秒通过 Redis Pipeline 刷盘
-
-### 3. 最终收到响应
-
-```json
-{
-  "gateway_code": 200,
-  "msg": "微信创单成功",
-  "trade_data": {
-    "channel": "WeChat",
-    "prepay_id": "wx201410272009395522657a690389285100"
-  }
-}
-```
 
 ---
 
